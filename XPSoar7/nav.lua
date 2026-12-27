@@ -12,14 +12,18 @@ local config, sim, log, air = S.config, S.sim, S.log, S.air
 local L = { on = true, run = "own" }
 local WORK_S = 0.002           -- of each refresh, for the files
 local REFUSED_S, TAKEN_S = 15, 8
-local JUMP_MS, GAP_S = 150, 2
+local JUMP_MS, GAP_S, HELD_M = 150, 2, 1 -- the last: in a pause the glider does not move at all
 local GRAVITY = 9.80665
 local GONE = "That task is no longer in its file: choose again."
 local BEGUN = "Not loaded: your task has just begun."  -- short: there is one line for it
 local OTHER = "Not loaded: the task in use has changed."
 
 local fs = S.load_part("taskfiles", S.root)
-local function rest() coroutine.yield() end
+-- LuaJIT, which is what flies, can rest inside a pcall. Plain Lua 5.1 cannot, and reads the files in one go.
+local trial = coroutine.create(function() pcall(coroutine.yield) end)
+coroutine.resume(trial)
+local can_rest = coroutine.status(trial) == "suspended"
+local function rest() if can_rest then coroutine.yield() end end
 local readers = {}
 readers.cup = S.load_part("cup", rest)
 readers.pln = S.load_part("pln", readers.cup, rest)
@@ -134,8 +138,10 @@ local function why_not_over(over) -- over: the task the pilot said yes to replac
 end
 
 -- file, index and key: of the row chosen, whose file is read again. kept_mark: of a task kept from the last flight instead.
-local function load_task(file, index, key, over, kept_mark)
+-- wanted(): is it still, once the file is read?
+local function load_task(file, index, key, over, kept_mark, wanted)
     local found, why = read_file(file)
+    if wanted and not wanted() then log("task not loaded, " .. file .. ": no longer asked for") return end
     local at
     for i, def in ipairs(found and found.tasks or {}) do
         local k = T.key(def)
@@ -208,16 +214,8 @@ local function forget_place()
     if progress then progress:forget_place() end
 end
 
--- X-Plane's message for a flight that begins, and its clock starting again, come too when XP-Gliding puts the glider near
--- a cloud, which is the same flight: its command, if there is one, is the only thing that tells (X-Plane 12.4.4, 2026-12-27).
-local PLACED_S = 15
-local message, placed
-local near_cloud, was_placed = XPLMFindCommand("xp_gliding/airstart/near_cloud"), function(_, phase)
-    if phase == XPLMCommandPhase.xplm_CommandBegin then placed = S.clock() end
-    return true
-end
-if near_cloud then XPLMRegisterCommandHandler(near_cloud, was_placed, true, 0) end
-function L.moved() message = true end
+local message, held             -- "new" or "same"; where the glider stands in a pause
+function L.moved(same) message = same and "same" or "new" end -- X-Plane began a flight, or XP-Gliding put the glider near a cloud
 local function new_flight()
     flight = flight + 1
     if progress then progress = T.progress(L.task) end
@@ -225,11 +223,26 @@ local function new_flight()
     forget_place()
 end
 
+local function look_from_here() -- from this place a line is crossed; from the next look on it would be lost
+    if XPLMGetDatai(sim.replay) == 0 then progress:update(now.lat, now.lon, now.t, now.msl) end
+end
+
+local function hold() -- in a pause: moved by hand, it goes on from the new place, and has flown nothing
+    if not now.whole then return end
+    if held and T.distance(held.lat, held.lon, now.lat, now.lon) <= HELD_M and math.abs(now.msl - held.msl) <= HELD_M then return end
+    if held or not last then
+        last = nil
+        forget_place()
+        if progress then look_from_here() end
+    end
+    held = { lat = now.lat, lon = now.lon, msl = now.msl }
+end
+
 local function follow_flight()
-    if XPLMGetDatai(sim.replay) ~= 0 then last = nil return end
+    if XPLMGetDatai(sim.replay) ~= 0 then return end
     if message then
-        local same = placed and S.clock() - placed < PLACED_S
-        message, placed = nil, nil
+        local same = message == "same"
+        message, held = nil, nil
         log(same and "put near a cloud: the task goes on" or "a new flight: the task is to be started")
         if same then
             if last and progress then progress:clock_moved(now.t - last.t) end
@@ -237,9 +250,10 @@ local function follow_flight()
             forget_place()
         else new_flight() end
     end
-    if XPLMGetDatai(sim.paused) ~= 0 or last and now.t == last.t then return end
-    if not now.whole then
-        last = nil
+    if XPLMGetDatai(sim.paused) ~= 0 then hold() return end
+    held = nil
+    if last and now.t == last.t then return end
+    if not now.whole then -- `last` stays: the next good place is held against it, as it may be another
         if progress then progress:forget_place() end
         return
     end
@@ -269,16 +283,13 @@ end
 
 local asked = {}
 
-local function look_from_here() -- a line crossed before the next look would be lost otherwise
-    if XPLMGetDatai(sim.paused) == 0 and XPLMGetDatai(sim.replay) == 0 then progress:update(now.lat, now.lon, now.t, now.msl) end
-end
-
-local DO = {}
+local DO, unloaded = {}, 0
 function DO.list() if not listing() then begin_work(read_list) end end
 function DO.target(step) if progress then progress:browse(tonumber(step)) end end
 function DO.follow() if progress then progress:follow() end end
 function DO.clear(rev)
     if not progress or rev and tonumber(rev) ~= task_rev then return end
+    unloaded = unloaded + 1
     set_task(nil)
     keep("file", nil) keep("task", nil)
     log("task unloaded")
@@ -292,11 +303,12 @@ end
 function DO.load(row, rev, over)
     local chosen = L.tasks and L.tasks.rows[tonumber(row)]
     if not chosen or tonumber(rev) ~= L.tasks.rev then note = GONE DO.list() return end
-    local mine = flight
+    local mine, before = flight, unloaded
+    local function wanted() return flight == mine and unloaded == before end
     begin_work(function()
-        if flight ~= mine then return end
-        local why, loaded = load_task(chosen.file, chosen.index, chosen.key, tonumber(over))
-        if loaded then look_from_here() else note = why begin_work(read_list) end
+        if not wanted() then return end
+        local why, loaded = load_task(chosen.file, chosen.index, chosen.key, tonumber(over), nil, wanted)
+        if loaded then look_from_here() elseif why then note = why begin_work(read_list) end
     end)
 end
 
@@ -397,7 +409,6 @@ function L.follow()
 end
 
 function L.stop()
-    if near_cloud then XPLMUnregisterCommandHandler(near_cloud, was_placed, true, 0) end
     if save_at then save() end
 end
 
@@ -413,7 +424,10 @@ set_task(nil)
 DO.list()
 if kept.file and kept.task then
     local file, was = kept.file, kept.task
-    begin_work(function() load_task(file, nil, nil, nil, was) end)
+    begin_work(function()
+        local _, loaded = load_task(file, nil, nil, nil, was)
+        if loaded then look_from_here() end
+    end)
 end
 
 return L

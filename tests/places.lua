@@ -54,6 +54,30 @@ test("the pilot's point at a runway's end is its airfield, by its name", functio
     same(names(p), "LFAA LFBB") near(p.list[1].lat, 45.012, 0)
 end)
 
+test("a new flight near the last flies to the nearest again, and a flight that goes on keeps the pilot's choice", function()
+    local p = start({ { 0, 0, "AAAA", "" }, { 0.05, 0, "BBBB", "" }, { 0.1, 0, "CCCC", "" } })
+    go(p, 0, 0) p.choose(1) p.choose(1)
+    go(p, 0.05, 0) same(p.goal.name, "CCCC")
+    p.moved() go(p, 0.05, 0) same(p.goal.name, "BBBB")
+end)
+
+test("the next is by the distance now, not when they were last put in order", function()
+    local p = start({ { 0, 0, "AAAA", "" }, { -0.02, 0, "BBBB", "" }, { 0.03, 0, "CCCC", "" } })
+    go(p, 0, 0)
+    for i = 1, 10 do go(p, i * 0.001, 0) end -- 1.1 km on: B is at 3.3 km and C at 2.2
+    p.choose(1) same(p.goal.name, "CCCC")
+    p.choose(1) same(p.goal.name, "BBBB")
+    p.choose(-1) same(p.goal.name, "CCCC")
+    p.follow(0 / 0, 0) p.choose(1) same(p.goal.name, "BBBB", "without a place, in the order there was")
+end)
+
+test("begun where there is no airfield, the first that comes near", function()
+    local p = start({ { 1.5, 0, "AAAA", "" } })
+    go(p, 0, 0) same(p.goal, nil)
+    for i = 1, 6 do go(p, i * 0.1, 0) end
+    same(p.goal.name, "AAAA")
+end)
+
 test("no file and no airports: nothing, and no error", function()
     local p = start({})
     go(p, 45, 6) p.choose(1) p.choose(-1)

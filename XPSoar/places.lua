@@ -97,7 +97,7 @@ end
 -- What is on the map
 -----------------------------------------------------------------------------
 
-local function by_distance(a, b) return a.m < b.m end
+local function by_distance(a, b) return a.m < b.m end -- never with a distance that is not a number
 
 local function nearest(from, into)
     for _, p in ipairs(from) do p.m = apart(here, p) end
@@ -131,6 +131,7 @@ end
 
 -- The next one with a name, further away (step 1) or nearer (-1), and round again: those without are only marks.
 function P.choose(step)
+    if P.list[1] and finite(P.list[1].m) then table.sort(P.list, by_distance) end -- as they are now, not when they were picked
     local n, from = #P.list, step > 0 and 0 or 1
     for i, p in ipairs(P.list) do if p == P.goal then from = i end end
     for i = 1, n do
@@ -155,9 +156,12 @@ local function follow(lat, lon)
     P.busy = search ~= nil
     if not picked or apart(picked, here) > PICK_M then pick() end
     if starting and not search then
-        for _, p in ipairs(P.list) do if p.name ~= "" then P.goal = p break end end
-        starting = false
+        for _, p in ipairs(P.list) do if p.name ~= "" then P.goal, starting = p, false break end end -- none yet: the first there is
     end
+end
+
+function P.moved() -- a new flight, also one that begins near the last: the nearest again
+    P.goal, picked, starting = nil, nil, S.start() ~= 0
 end
 
 function P.follow(lat, lon) -- at each refresh, where the glider is

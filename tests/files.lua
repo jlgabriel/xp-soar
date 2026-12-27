@@ -64,6 +64,25 @@ test("a flight plan: heights in feet, sizes in metres, an assigned area", functi
     near(t.total, 27798.7 + 43023.5 + 51287.3, 1)
 end)
 
+test("a flight plan with a place that is not understood is no shorter task", function()
+    local bytes = bytes_of("tests/tasks/minden-heights.pln")
+    local at = {} -- where the place of each waypoint begins
+    for k in bytes:gmatch("()<WorldPosition>[NS]") do at[#at + 1] = k + #"<WorldPosition>" end
+    same(#at, 6)
+    local function spoiled(i) return pln.read(bytes:sub(1, at[i] - 1) .. "X" .. bytes:sub(at[i] + 1)) end
+    for i, name in ipairs({ [2] = "Start", [3] = "Ridge", [4] = "Basin", [5] = "Finish" }) do
+        local found = spoiled(i)
+        same(#found.tasks, 0, name)
+        same(found.lost[1], name .. ": its place is not understood")
+    end
+    for i, left in pairs({ [1] = "landing", [6] = "takeoff" }) do -- the airfields before and after are no part of it
+        local def = spoiled(i).tasks[1]
+        same(#def.points, 4)
+        same((def.takeoff or def.landing).name, "KMEV")
+        same(def[left == "landing" and "takeoff" or "landing"], nil)
+    end
+end)
+
 test("letters of older programs, line ends of any kind, and UTF-8 with its mark", function()
     local body = "name,code,country,lat,lon,elev\nPe\241a,P,CL,3300.000S,07000.000W,1m\nB,B,CL,3310.000S,07000.000W,1m\n"
         .. "-----Related Tasks-----\nT,,Pe\241a,B,Pe\241a,\n"

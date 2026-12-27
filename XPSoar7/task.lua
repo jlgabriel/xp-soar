@@ -189,7 +189,8 @@ function T.title(def) -- the file's name for it, or its points' names
 end
 
 -- What a task is, as a text: name, points and zones. Its file may be edited between the pilot's choice and the loading,
--- so a task is known by its file and this, and its number in the file only says which of two the same.
+-- so a task is known by its file and this, and its number in the file only says which of two the same. Elevations and the takeoff
+-- are not in it: one corrected in the file is no other task, and the arrival is worked out with the file's.
 function T.key(def)
     local out = { T.title(def) }
     for i, p in ipairs(def.points) do

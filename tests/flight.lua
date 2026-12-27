@@ -155,6 +155,120 @@ test("a pause, a replay and readings that are not numbers take nothing", functio
     begin(task) same(nav.st.nav_started, 1)
 end)
 
+local function by_the_start(task, metres) stand(task.points[0], metres < 0 and 86 or 266, math.abs(metres)) end -- behind it below zero
+
+test("loaded in a pause, or kept from the last flight, the first step over the line is the start", function()
+    local nav, task = loaded()
+    by_the_start(task, -3) X.tick(0.2)
+    X.sim.paused = 1 X.load(1)
+    X.sim.paused = 0 by_the_start(task, 3) X.tick(0.2)
+    near(nav.st.nav_task_s, 0.1, 0.001)
+    nav.stop()
+    nav = X.start(GAP, { polar = POLAR })
+    by_the_start(task, -3) X.tick(0)
+    same(nav.st.nav_armed, 1)
+    by_the_start(task, 3) X.tick(0.2)
+    near(nav.st.nav_task_s, 0.1, 0.001)
+end)
+
+test("moved over the line in a pause is no start, and the flight goes on from there", function()
+    for _, load_in_it in ipairs({ false, true }) do
+        local nav, task = loaded()
+        by_the_start(task, -3) X.tick(0.2)
+        X.sim.paused = 1 X.tick(0)
+        if load_in_it then X.load(1) end
+        by_the_start(task, 10) X.tick(0)
+        X.sim.paused = 0 by_the_start(task, 16) X.tick(0.2)
+        same(nav.st.nav_started, 0)
+        X.sim.paused = 1 X.tick(0)
+        by_the_start(task, -3) X.tick(0)
+        X.sim.paused = 0 by_the_start(task, 3) X.tick(0.2)
+        near(nav.st.nav_task_s, 0.1, 0.001, "put behind it, and flown over it")
+    end
+end)
+
+test("the line crossed just before a pause counts", function()
+    local nav, task = loaded()
+    by_the_start(task, -3) X.tick(0.2)
+    X.sim.paused = 1 by_the_start(task, 2) X.tick(0)
+    X.sim.paused = 0 by_the_start(task, 3) X.tick(0.2)
+    same(nav.st.nav_started, 1)
+end)
+
+local function slowly(f) -- files gone on with once at each refresh, whatever this computer's speed
+    local clock, was = 0, os.clock
+    os.clock = function() clock = clock + 0.003 return clock end
+    local ok, why = pcall(f)
+    os.clock = was
+    if not ok then error(why, 0) end
+end
+
+local extra = {}
+for i = 1, 240 do extra[i] = string.format("Field%d,,FR,4427.212N,00602.191E,605m,5", i) end
+local LONG = GAP["gap.cup"]:gsub("%-%-%-%-%-Related Tasks", function() return table.concat(extra, "\n") .. "\n-----Related Tasks" end, 1)
+
+test("long files are read in any interpreter", function()
+    local nav = X.start({ ["a.cup"] = LONG, ["b.pln"] = bytes_of("tests/tasks/minden-heights.pln") .. ("<!-- -->\n"):rep(300) })
+    X.tick(0)
+    same(#nav.tasks.rows .. " " .. #nav.tasks.bad, "2 0")
+    X.load(1) same(nav.task.name, "Gap short triangle")
+end)
+
+test("a load still being read is not done in the next flight, nor after the task was unloaded", function()
+    if not jit then return end -- plain Lua reads it in one go
+    for _, what in ipairs({ "new flight", "unloaded", "neither" }) do
+        local nav = X.start({ ["a.cup"] = example("santiago-short-triangle"), ["b.cup"] = LONG })
+        X.tick(0) X.load(1)
+        slowly(function()
+            nav.ask("load", "2", tostring(nav.tasks.rev))
+            nav.follow()
+            assert(nav.busy and nav.task.name == "Santiago short triangle", "it should still be reading")
+            if what == "new flight" then nav.moved() X.sim.time = 0 elseif what == "unloaded" then nav.ask("clear") end
+            X.tick(0)
+        end)
+        same(tostring(nav.task.name), ({ ["new flight"] = "Santiago short triangle", unloaded = "nil", neither = "Gap short triangle" })[what], what)
+        same(nav.tasks.note, nil)
+    end
+end)
+
+test("an elevation corrected in the file is the one used, with the list read before", function()
+    local files = { ["a.cup"] = GAP["gap.cup"] }
+    local nav = X.start(files)
+    X.tick(0)
+    files["a.cup"] = GAP["gap.cup"]:gsub("605%.0m", "650.0m")
+    X.load(1)
+    same(nav.task.points[0].elev, 650)
+end)
+
+test("put somewhere else while the readings were not numbers, or in a pause, is no climb", function()
+    for _, how in ipairs({ "lost", "paused" }) do
+        local nav = X.start({}, {})
+        X.circling = 1
+        for _ = 1, 15 do X.tick(1) end
+        same(nav.st.thm_ms, 0)
+        if how == "lost" then
+            X.sim.lat = 0 / 0 X.tick(0.2)
+            X.sim.lat, X.sim.height = 1, 2500
+        else
+            X.sim.paused = 1 X.tick(0)
+            X.sim.height = 1550 X.tick(0)
+            X.sim.paused = 0
+        end
+        for _ = 1, 15 do X.tick(1) same(nav.st.thm_ms or 0, 0, how) end
+    end
+end)
+
+test("one lost reading does not break a climb", function()
+    local nav = X.start({}, {})
+    X.circling = 1
+    for i = 1, 40 do
+        X.sim.height = X.sim.height + 0.4
+        X.sim.lat = i == 20 and 0 / 0 or 0
+        X.tick(0.2 * 2)
+    end
+    near(nav.st.thm_gain_m, 39 * 0.4, 1e-6)
+end)
+
 test("the task and MacCready are there at the next flight, unless the file's task changed", function()
     local nav = loaded()
     X.air.own.mc = 2.5

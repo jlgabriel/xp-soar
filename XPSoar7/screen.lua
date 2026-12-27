@@ -427,6 +427,7 @@ function R.prepare()
     view.unit_far = view.unit_height == "ft" and "nm" or "km"
     if view.page <= 4 then
         view.buttons = nil
+        if view.lost then return end
         prepare_map()
         if config.track_by_height ~= 0 and low and high then R.low_text, R.high_text = S.height(low), S.height(high) end
     end
@@ -437,7 +438,8 @@ local function draw()
     if not view.t then return end
     local fresh = XPLMGetElapsedTime() - view.t < S.STALE_S
     if view.page <= 4 then
-        if fresh then draw_map() draw_message() end
+        if fresh and not view.lost then draw_map() end
+        if fresh then draw_message() end
         draw_figures(fresh)
     else draw_list(fresh) end
     draw_strip(fresh)

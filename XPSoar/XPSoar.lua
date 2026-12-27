@@ -378,11 +378,14 @@ local function add_point()
     at.point_t, at.te_sum, at.te_n = at.t, 0, 0
 end
 
+local function finite(v) return v == v and math.abs(v) < math.huge end
+
 local function follow_glider()
     if XPLMGetDatai(sim.replay) ~= 0 then return end
     if XPLMGetDatai(sim.on_ground) ~= 0 then track.n, at.t = 0, nil return end
     local t, lat, lon = XPLMGetDataf(sim.time), XPLMGetDatad(sim.lat), XPLMGetDatad(sim.lon)
-    local height = XPLMGetDatad(sim.height)
+    local height, wind_x, wind_z = XPLMGetDatad(sim.height), XPLMGetDataf(sim.wind_x), XPLMGetDataf(sim.wind_z)
+    if not (finite(t) and finite(lat) and finite(lon) and finite(height) and finite(wind_x) and finite(wind_z)) then return end -- on from the last good place
     local east, north, dt = 0, 0, 0
     if at.t then
         dt = t - at.t
@@ -400,8 +403,8 @@ local function follow_glider()
         return
     end
     if config.thermal_in_air ~= 0 then -- X-Plane's z goes south
-        east = east - XPLMGetDataf(sim.wind_x) * dt
-        north = north + XPLMGetDataf(sim.wind_z) * dt
+        east = east - wind_x * dt
+        north = north + wind_z * dt
     end
     at.x, at.y = at.x + east, at.y + north
     local te = good_value(TE)
@@ -565,9 +568,27 @@ local function log_map()
         p and string.format("%.2f m %.5f deg", p.m, p.deg) or "-"))
 end
 
+-- A new flight flies to the nearest place again; put near a cloud by XP-Gliding, which X-Plane tells the same way, it is the
+-- same flight: its command, if there is one, tells.
+local PLACED_S = 15
+local moved, placed, near_cloud
+local function was_placed(_, phase)
+    if phase == XPLMCommandPhase.xplm_CommandBegin then placed = XPLMGetElapsedTime() end
+    return true
+end
+local function follow_moved()
+    if not moved then return end
+    if not (placed and XPLMGetElapsedTime() - placed < PLACED_S) then places.moved() end
+    moved, placed = nil, nil
+end
+
 local function tick()
+    follow_moved()
     follow_air()
     follow_glider()
+    -- X-Plane is given no corner that is not a number: without one of these neither the map nor the track is drawn
+    sample.lost = not (finite(XPLMGetDatad(sim.lat)) and finite(XPLMGetDatad(sim.lon)) and finite(XPLMGetDatad(sim.height))
+        and finite(XPLMGetDataf(sim.heading)) and finite(XPLMGetDataf(sim.track)))
     if PAGES[page].thermal then prepare_track() prepare_glider(MAP / 2, 0) end
     if PAGES[page].map then prepare_map() end
     for i, box in ipairs(PAGES[page]) do sample.text[i] = read_box(box) end
@@ -780,12 +801,12 @@ local function draw()
     local fresh = XPLMGetElapsedTime() - sample.t < STALE_S
     local boxes = PAGES[page]
     if boxes.map then
-        if fresh then draw_map() end
+        if fresh and not sample.lost then draw_map() end
         draw_way(fresh)
         return
     end
     if boxes.thermal then
-        if fresh then draw_track() end
+        if fresh and not sample.lost then draw_track() end
         fill(0, MAP, W, H, color.back)
         line(0, MAP, W, MAP, 2, color.dim)
     end
@@ -895,6 +916,8 @@ function XPluginEnable()
         phase = XPLMFlightLoopPhaseType.xplm_FlightLoop_Phase_AfterFlightModel, callbackFunc = tick,
     })
     XPLMScheduleFlightLoop(loop, -1, true)
+    near_cloud = XPLMFindCommand("xp_gliding/airstart/near_cloud")
+    if near_cloud then XPLMRegisterCommandHandler(near_cloud, was_placed, true, 0) end
     for _, c in pairs(commands) do XPLMRegisterCommandHandler(c.ref, c.handler, true, 0) end
     log("enabled")
     return true
@@ -902,6 +925,7 @@ end
 
 function XPluginDisable()
     for _, c in pairs(commands) do XPLMUnregisterCommandHandler(c.ref, c.handler, true, 0) end
+    if near_cloud then XPLMUnregisterCommandHandler(near_cloud, was_placed, true, 0) near_cloud = nil end
     if loop then XPLMDestroyFlightLoop(loop) loop = nil end
     if device then XPLMDestroyAvionics(device) device = nil end -- first the screen that draws the map
     if map then XPLMDestroyMapDisplay(map) map = nil end
@@ -909,4 +933,6 @@ function XPluginDisable()
     log("disabled")
 end
 
-function XPluginReceiveMessage() end
+function XPluginReceiveMessage(_, message, about)
+    if message == XPLM_MSG_AIRPORT_LOADED or message == XPLM_MSG_PLANE_LOADED and about == 0 then moved = true end
+end

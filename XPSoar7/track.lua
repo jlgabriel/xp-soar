@@ -30,6 +30,7 @@ function T.kind(te)
     return i
 end
 
+local function finite(v) return v == v and math.abs(v) < math.huge end
 local function mean() return at.te_n > 0 and at.te_sum / at.te_n or nil end
 
 local function add()
@@ -49,7 +50,8 @@ function T.follow()
     if XPLMGetDatai(sim.replay) ~= 0 then return end
     if XPLMGetDatai(sim.on_ground) ~= 0 then T.clear() return end
     local t, lat, lon = XPLMGetDataf(sim.time), XPLMGetDatad(sim.lat), XPLMGetDatad(sim.lon)
-    local height = XPLMGetDatad(sim.height)
+    local height, wind_x, wind_z = XPLMGetDatad(sim.height), XPLMGetDataf(sim.wind_x), XPLMGetDataf(sim.wind_z)
+    if not (finite(t) and finite(lat) and finite(lon) and finite(height) and finite(wind_x) and finite(wind_z)) then return end -- on from the last good place
     local east, north, dt = 0, 0, 0
     if at.t then
         dt = t - at.t
@@ -65,8 +67,8 @@ function T.follow()
         return
     end
     -- X-Plane's z goes south
-    at.x = at.x + east - XPLMGetDataf(sim.wind_x) * dt
-    at.y = at.y + north + XPLMGetDataf(sim.wind_z) * dt
+    at.x = at.x + east - wind_x * dt
+    at.y = at.y + north + wind_z * dt
     local te = climb_now()
     if te then at.te_sum, at.te_n = at.te_sum + te, at.te_n + 1 end
     if t - at.point_t >= POINT_S then add() end

@@ -1,4 +1,4 @@
--- XP-Soar's own tests: the tasks, their files, the final glide, the climbs, the known places, and whole flights. They need neither
+-- XP-Soar's own tests: the tasks, their files, the final glide, the climbs, the known places, the track, and whole flights. They need neither
 -- X-Plane nor any other plugin, only an interpreter: LuaJIT, which is what flies, or Lua 5.1.
 --
 --     luajit tests/run.lua             all of them
@@ -41,7 +41,7 @@ function near(got, wanted, by, what)
 end
 
 local wanted = arg and arg[1]
-for _, name in ipairs({ "geometry", "files", "progress", "glide", "places", "flight", "copies" }) do
+for _, name in ipairs({ "geometry", "files", "progress", "glide", "places", "track", "flight", "copies" }) do
     if not wanted or wanted == name then
         group = name
         local before = count

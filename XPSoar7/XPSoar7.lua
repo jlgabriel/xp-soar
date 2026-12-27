@@ -103,6 +103,7 @@ end
 
 local function follow_turn()
     local t, psi, bank = XPLMGetDataf(sim.time), XPLMGetDataf(sim.heading), XPLMGetDataf(sim.bank)
+    if not (number(t) and number(psi) and number(bank)) then return end -- one lost: on from the last good one
     local dt = turn.t and t - turn.t
     if not dt or dt < 0 or dt > 2 then
         turn.t, turn.psi, turn.rate, turn.way, turn.since, turn.straight = t, psi, 0, 0, nil, nil
@@ -370,7 +371,7 @@ end
 -----------------------------------------------------------------------------
 
 local function turn_text(bearing)
-    if not bearing or view.gs < 15 then return NONE, "" end -- slower the track says nothing
+    if not (number(bearing) and number(view.track) and view.gs >= 15) then return NONE, "" end -- slower the track says nothing
     local off = round((bearing - view.track + 180) % 360 - 180)
     return string.format("%d", math.abs(off)), off > 0 and "R" or off < 0 and "L" or ""
 end
@@ -567,9 +568,26 @@ end
 
 local function shows_now() return view.t and XPLMGetElapsedTime() - view.t < STALE_S end -- else the screen has dashes
 
+-- X-Plane's message for a flight that begins, and its clock starting again, come too when XP-Gliding puts the glider near
+-- a cloud, which is the same flight: its command, if there is one, is the only thing that tells (X-Plane 12.4.4, 2026-12-27).
+local PLACED_S = 15
+local moved, placed, near_cloud
+local function was_placed(_, phase)
+    if phase == XPLMCommandPhase.xplm_CommandBegin then placed = XPLMGetElapsedTime() end
+    return true
+end
+local function follow_moved()
+    if not moved then return end
+    local same = placed and XPLMGetElapsedTime() - placed < PLACED_S
+    moved, placed = nil, nil
+    if link.moved then link.moved(same) end
+    if not same then places.moved() end
+end
+
 local function tick()
     if not shows_now() then view.armed = nil end -- its "touch again" went with the rest
     view.now = XPLMGetElapsedTime()
+    follow_moved()
     air.follow()
     track.follow()
     follow_turn()
@@ -589,7 +607,10 @@ local function tick()
     local wx, wz = XPLMGetDataf(sim.wind_x), XPLMGetDataf(sim.wind_z)
     view.wind = math.sqrt(wx * wx + wz * wz) / 0.514444
     view.wind_from = math.deg(math.atan2(-wx, wz)) % 360
-    local clock = XPLMGetDataf(sim.clock)
+    -- X-Plane is given no corner that is not a number: without one of these there is no map
+    view.lost = not (number(view.lat) and number(view.lon) and number(view.msl) and number(view.heading) and number(view.track)
+        and number(view.gs) and number(view.wind) and number(view.wind_from))
+    local clock = number(XPLMGetDataf(sim.clock)) or 0
     view.clock = string.format("%02d:%02d", math.floor(clock / 3600) % 24, math.floor(clock / 60) % 60)
     places.follow(view.lat, view.lon)
 
@@ -824,6 +845,8 @@ function XPluginEnable()
         phase = XPLMFlightLoopPhaseType.xplm_FlightLoop_Phase_AfterFlightModel, callbackFunc = tick,
     })
     XPLMScheduleFlightLoop(loop, -1, true)
+    near_cloud = XPLMFindCommand("xp_gliding/airstart/near_cloud")
+    if near_cloud then XPLMRegisterCommandHandler(near_cloud, was_placed, true, 0) end
     for _, c in pairs(commands) do XPLMRegisterCommandHandler(c.ref, c.handler, true, 0) end
     log("enabled")
     return true
@@ -831,6 +854,7 @@ end
 
 function XPluginDisable()
     for _, c in pairs(commands) do XPLMUnregisterCommandHandler(c.ref, c.handler, true, 0) end
+    if near_cloud then XPLMUnregisterCommandHandler(near_cloud, was_placed, true, 0) near_cloud = nil end
     if loop then XPLMDestroyFlightLoop(loop) loop = nil end
     screen.disable()
     if link.stop then link.stop() end
@@ -839,5 +863,5 @@ function XPluginDisable()
 end
 
 function XPluginReceiveMessage(_, message, about)
-    if link and link.moved and (message == XPLM_MSG_AIRPORT_LOADED or message == XPLM_MSG_PLANE_LOADED and about == 0) then link.moved() end
+    if message == XPLM_MSG_AIRPORT_LOADED or message == XPLM_MSG_PLANE_LOADED and about == 0 then moved = true end
 end

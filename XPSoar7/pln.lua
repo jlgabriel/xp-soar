@@ -207,10 +207,13 @@ local function task_of(plan, title, entries)
     start = start or (count > 2 and 2 or 1)
     finish = finish or (count > 2 and count - 1 or count)
     if finish <= start then return none("its finish is not after its start") end
+    for i = start, finish do -- without one of its points it would be another task, and shorter
+        if not entries[i].point then return none(entries[i].name .. ": its place is not understood") end
+    end
     local task = { name = title, points = {}, zones = {}, remarks = {},
         takeoff = start > 1 and entries[1].point or nil, landing = finish < count and entries[count].point or nil }
     for i = 2, count - 1 do
-        if i < start or i > finish then plan.notes[#plan.notes + 1] = "not a task point, left out: " .. entries[i].point.name end
+        if i < start or i > finish then plan.notes[#plan.notes + 1] = "not a task point, left out: " .. entries[i].name end
     end
     local areas = {}
     for i = start, finish do
@@ -252,17 +255,19 @@ function P.read(bytes)
             n = n + 1
             local raw = node.attr.id or ""
             local lat, lon, alt = P.position(text_of(node, "WorldPosition"))
-            if not lat then plan.notes[#plan.notes + 1] = "waypoint " .. n .. " (" .. raw .. ") skipped: its place is not understood"
+            local c = P.decode_name(raw)
+            local name = c.name ~= "" and c.name or "WP " .. n
+            if not lat then
+                plan.notes[#plan.notes + 1] = "waypoint " .. n .. " (" .. raw .. "): its place is not understood"
+                entries[#entries + 1] = { code = c, name = name }
             else
-                local c = P.decode_name(raw)
                 local icao = child(node, "ICAO")
                 local ident = icao and text_of(icao, "ICAOIdent") or ""
                 local airport = text_of(node, "ATCWaypointType"):lower() == "airport" or ends[ident:upper()]
                 local feet = c.elev -- the name's, unless the place says the same more finely; there 0 is no height
                 if feet then if alt and math.abs(feet - alt) <= 0.5 then feet = alt end
                 elseif alt ~= 0 then feet = alt end
-                local name = c.name ~= "" and c.name or "WP " .. n
-                entries[#entries + 1] = { code = c, point = { name = name, lat = lat, lon = lon, elev = feet and feet * FT,
+                entries[#entries + 1] = { code = c, name = name, point = { name = name, lat = lat, lon = lon, elev = feet and feet * FT,
                     code = airport and ident or "" } }
             end
         end
