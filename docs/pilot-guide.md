@@ -40,7 +40,8 @@ On pages 1 to 4, touch the figures for the next page and the map to change betwe
 
 ## Fly a task
 
-1. Put your `.cup` or `.pln` files in X-Plane's folder `Output/xp-soar/tasks`. The installer leaves a short triangle at Santiago, Chile, to begin with.
+1. Put your `.cup` or `.pln` files in X-Plane's folder `Output/xp-soar/tasks`. The installer leaves three to begin with: Gap in the French
+   Alps, Bitterwasser in Namibia and Santiago in Chile.
 2. Go to page 6, Tasks. Choose one with POINT and touch **LOAD**. If you add a file while flying, touch **REFRESH**.
 3. Fly behind the start line until it says `START READY`, then over the line. The clock starts there.
 4. Fly into each zone. The instrument goes on to the next point by itself.
@@ -74,10 +75,19 @@ They are in the copy of the glider, in `plugins/xlua/scripts/XPSoar7/config.ini`
 
 Reload the aircraft to see a change. An update keeps your settings.
 
-`map_points.txt`, beside it, holds the known places of the map: they are around Santiago. Write yours there, one per line. An update puts the original back,
-so keep a copy.
+## Airfields and your own points
+
+The map shows the 50 airfields nearest to you, wherever you fly. They come from X-Plane; heliports, seaplane bases and closed airfields are left out. Without a task, the
+instrument flies to the one nearest to where the flight began, and POINT goes on to the next one further away.
+
+To add your own, write them in `Output/xp-soar/map_points.txt`, in X-Plane's folder: latitude, longitude and name, one per line. Without a name it is only a mark.
+
+    -33.35077 -70.58216 Manquehue
+    44.29750 6.03520 My ridge
+
+Use a plain text editor. All your gliders share the file, and no update touches it. Reload the aircraft to see a change.
 
 ## The smaller instrument
 
-Four pages: speeds and height; vario, netto, speed to fly and MacCready; the thermal; and the map with the way to a known point. It has the same four knobs, and
+Four pages: speeds and height; vario, netto, speed to fly and MacCready; the thermal; and the map with the way to a known place. It has the same four knobs, and
 three sizes, `size` in its `config.ini`: 43, 54 or 65, the diagonal of the screen in tenths of an inch.

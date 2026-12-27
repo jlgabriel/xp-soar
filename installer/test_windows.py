@@ -200,8 +200,11 @@ def test_a_new_copy_the_list_and_the_tasks_folder(tmp_path, copy, package):
     first, second = (Path(run(package, "-Do", "new", "-XPlane", xplane)[1]) for _ in range(2))
     assert (first.name, second.name) == ("Schleicher ASK 21 XP-Soar", "Schleicher ASK 21 XP-Soar 2") and tree(first) == before
     tasks = put(package, first).split("\t")[2]
-    assert Path(tasks) == xplane / "Output" / "xp-soar" / "tasks" and len(list(Path(tasks).iterdir())) == 1
-    next(Path(tasks).iterdir()).rename(Path(tasks) / "mine.CUP")
+    assert Path(tasks) == xplane / "Output" / "xp-soar" / "tasks" and len(list(Path(tasks).iterdir())) == 3
+    one, *others = Path(tasks).iterdir()
+    one.rename(Path(tasks) / "mine.CUP")
+    for path in others:
+        path.unlink()
     put(package, second, "XPSoar")
     assert [p.name for p in Path(tasks).iterdir()] == ["mine.CUP"]
     (xplane / "Aircraft" / "NHA").mkdir()  # another author's ASK 21, the same file name
@@ -215,7 +218,7 @@ def test_a_new_copy_the_list_and_the_tasks_folder(tmp_path, copy, package):
 def test_what_is_given_out(package):
     names = {p.relative_to(package).as_posix() for p in package.rglob("*") if p.is_file()}
     assert {"Install XP-Soar.cmd", "README.txt", "LICENSE", "files/install.ps1", "files/xlua2/LICENSE-xLua.txt", "files/XPSoar7/nav.lua",
-            "files/tasks/santiago-short-triangle.cup"} <= names
+            "files/tasks/santiago-short-triangle.cup", "files/XPSoar7/places.lua", "files/XPSoar/places.lua"} <= names
     assert not [n for n in names if n.endswith((".acf", ".py", ".pyc")) or "probe" in n or n.endswith(core.COCKPIT)]
     assert (package / "files" / "install.ps1").read_bytes().isascii()  # PowerShell 5.1 reads anything else by the PC's own table
     assert core.settings(core.read(package / "files" / "XPSoar7" / "config.ini"))["own_tasks"] == "1"

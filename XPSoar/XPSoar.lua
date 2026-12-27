@@ -9,6 +9,7 @@
 
 require("XPLMDataAccess")
 require("XPLMDisplay")
+require("XPLMNavigation")
 require("XPLMPanelGraphics")
 require("XPLMPlanes")
 require("XPLMPlugin")
@@ -249,7 +250,7 @@ local function follow_air()
     set_stf()
 end
 
-local folder -- this script's, with config.ini and map_points.txt
+local folder -- this script's, with config.ini and places.lua
 local function read_config()
     -- xLua's own script path is relative; the aircraft's is complete
     local acf = tostring(XPLMGetNthAircraftModel(0).outPath):gsub("\\", "/")
@@ -461,30 +462,7 @@ local map_info = { layers = 0, left = 0, top = VIEW, right = W, bottom = 0 }
 local map_view = { datLat = 0, datLon = 0, centerX = W / 2, centerY = VIEW / 2, roseRadius = W / 2,
     mapRange = 1, orientation = 3, trueRotation = 0, terrainWarn = 0, terrainCaution = 0, acfAlt = 0,
     gearDown = 0, nearestRwyElev = 0, egpwsBrightness = 1, egpwsStyle = 0 }
-local points = {} -- known places: lat, lon, name; m, deg from the glider; x, y, name_x on the screen
-local goal = 0    -- the one flown to, its place in points; 0: none
-
--- The next one with a name (step 1) or the one before (-1): those without are only marks on the map.
-local function choose(step)
-    local from = goal == 0 and step < 0 and 1 or goal
-    for i = 1, #points do
-        local k = (from + step * i - 1) % #points + 1
-        if points[k].name ~= "" then goal = k return end
-    end
-end
-
-local function read_points()
-    points, goal = {}, 0
-    local f = io.open(folder .. "map_points.txt", "r")
-    if not f then return end
-    for text in f:lines() do
-        local lat, lon, name = text:match("^%s*(-?[%d.]+)%s+(-?[%d.]+)%s*(.-)%s*$")
-        lat, lon = tonumber(lat), tonumber(lon)
-        if lat and lon then points[#points + 1] = { lat = lat, lon = lon, name = name } end
-    end
-    f:close()
-    for _ = 1, config.start_point do choose(1) end
-end
+local places -- places.lua: list, and goal, the one flown to; here each has x, y, name_x on the screen too
 
 -- Metres and true bearing from one place to another, at sea level on the WGS84 ellipsoid: the straight
 -- line through the earth, turned to the first place's east and north, and then bent to the earth's round.
@@ -499,6 +477,13 @@ local function way(lat1, lon1, lat2, lon2)
     local north = up * math.cos(p) - out * math.sin(p)
     local chord = math.sqrt(out * out + east * east + up * up)
     return 2 * EARTH_R * math.asin(math.min(1, chord / 2 / EARTH_R)), math.deg(math.atan2(east, north)) % 360
+end
+
+local function load_places()
+    local f = assert(io.open(folder .. "places.lua", "r"), "not found: " .. folder .. "places.lua")
+    local text = f:read("*a")
+    f:close()
+    return assert(loadstring(text, "=places.lua"))()({ root = XPLMGetSystemPath(), way = way, log = log, start = function() return config.start_point end })
 end
 
 -- Names must not run into each other, nor over a cross: one that finds no room is not shown.
@@ -528,7 +513,7 @@ local function place_name(p) -- to the right of its cross, or else to the left
 end
 
 local function show_way() -- in figures, or dashes
-    local p = points[goal]
+    local p = places.goal
     sample.name, sample.km, sample.deg = p and p.name or "---", "---", "---"
     if not (p and p.m == p.m and p.deg == p.deg) then return end
     sample.km = string.format(p.m < 99950 and "%.1f" or "%.0f", p.m / 1000)
@@ -545,8 +530,8 @@ local function prepare_map()
     map_view.datLat, map_view.datLon, map_view.trueRotation = lat, lon, up
     map_view.mapRange = config.map_width_km / 2 / 1.852
     map_view.acfAlt = XPLMGetDatad(sim.height) / 0.3048
-    for _, p in ipairs(points) do
-        p.m, p.deg = way(lat, lon, p.lat, p.lon)
+    places.follow(lat, lon)
+    for _, p in ipairs(places.list) do
         local px, a = p.m * W / (config.map_width_km * 1000), math.rad(p.deg - up)
         p.x, p.y = W / 2 + px * math.sin(a), VIEW / 2 + px * math.cos(a)
     end
@@ -555,10 +540,10 @@ local function prepare_map()
     take(W / 2 - 30, VIEW / 2 - 30, W / 2 + 30, VIEW / 2 + 30) -- the glider
     take(0, 0, 124, 60)                                        -- the scale
     take(W - 74, VIEW - 48, W, VIEW)                           -- N or TRK
-    for _, p in ipairs(points) do take(p.x - 8, p.y - 8, p.x + 8, p.y + 8) end
-    if points[goal] then place_name(points[goal]) end
-    for i, p in ipairs(points) do
-        if i ~= goal then place_name(p) end
+    for _, p in ipairs(places.list) do take(p.x - 8, p.y - 8, p.x + 8, p.y + 8) end
+    if places.goal then place_name(places.goal) end
+    for _, p in ipairs(places.list) do
+        if p ~= places.goal then place_name(p) end
     end
     prepare_glider(VIEW / 2, up)
 end
@@ -570,12 +555,12 @@ local function log_map()
         map_view.datLon, config.map_width_km, map_view.trueRotation,
         XPLMMapDisplayGetNorthHeading(map, map_info, map_view, map_view.centerX, map_view.centerY),
         XPLMMapDisplayScaleMeter(map, map_info, map_view, map_view.centerX, map_view.centerY), map_info.layers))
-    for _, p in ipairs(points) do
+    for _, p in ipairs(places.list) do
         local ok, at_px = XPLMMapDisplayProject(map, map_info, map_view, p.lat, p.lon)
         log(string.format("at %.7f %.7f %s %.3f %.3f %s", p.lat, p.lon,
             ok == 1 and string.format("%.3f %.3f", at_px.outX, at_px.outY) or "nan nan", p.x, p.y, p.name))
     end
-    local p = points[goal]
+    local p = places.goal
     log(string.format("to %s | %s | %s | %s", sample.name, sample.km, sample.deg,
         p and string.format("%.2f m %.5f deg", p.m, p.deg) or "-"))
 end
@@ -595,6 +580,7 @@ local function tick()
         if PAGES[page].map then log_map() end
     end
     if device then XPLMAvionicsNeedsDrawing(device) end
+    if PAGES[page].map and places.busy then return -1 end -- X-Plane's airfields, a little each frame
     return 1 / (PAGES[page].thermal and config.thermal_hz or PAGES[page].map and config.map_hz
         or config.refresh_hz)
 end
@@ -658,15 +644,15 @@ local COMMANDS = { -- name, what it does, the function; and the knob it turns, a
         config.map_track_up = config.map_track_up == 0 and 1 or 0
         tick()
     end },
-    { "point_next", "map: fly to the next point", function() choose(1) tick() end, "point", 1 },
-    { "point_prev", "map: fly to the point before", function() choose(-1) tick() end, "point", -1 },
+    { "point_next", "map: fly to the next point", function() places.choose(1) tick() end, "point", 1 },
+    { "point_prev", "map: fly to the point before", function() places.choose(-1) tick() end, "point", -1 },
     { "mc_up", "MacCready up, with own_vario = 1", function() change_mc(MC_STEP) tick() end, "mc", 1 },
     { "mc_down", "MacCready down, with own_vario = 1", function() change_mc(-MC_STEP) tick() end, "mc", -1 },
     { "gust_compensation", "gust compensation on or off, with own_vario = 1", function()
         config.gust_compensation = config.gust_compensation == 0 and 1 or 0
         tick()
     end },
-    { "read_config", "read config.ini again", function() read_config() read_points() tick() end },
+    { "read_config", "read config.ini again", function() read_config() places.read() tick() end },
 }
 
 -----------------------------------------------------------------------------
@@ -752,10 +738,10 @@ end
 local function draw_map()
     local ground = map and config.map_width_km >= GROUND_KM
     if ground then XPLMMapDisplayDrawIn(map, map_info, map_view) end
-    for i, p in ipairs(points) do
-        if i ~= goal and p.x > 0 and p.x < W and p.y > 0 and p.y < VIEW then draw_cross(p.x, p.y, 8, color.text) end
+    for _, p in ipairs(places.list) do
+        if p ~= places.goal and p.x > 0 and p.x < W and p.y > 0 and p.y < VIEW then draw_cross(p.x, p.y, 8, color.text) end
     end
-    local to = points[goal]
+    local to = places.goal
     if to and to.x == to.x then -- from the glider to the point, or off the screen towards it
         local x, y = to.x - W / 2, to.y - VIEW / 2
         local k = math.min(1, 1000 / math.max(1, math.sqrt(x * x + y * y)))
@@ -764,7 +750,7 @@ local function draw_map()
         line(W / 2, VIEW / 2, x, y, 4, color.point)
         if k == 1 then draw_cross(x, y, 13, color.point) end
     end
-    for _, p in ipairs(points) do
+    for _, p in ipairs(places.list) do
         if p.name_x then label(p.name_x, p.y + 6, NAME_PX, p.name, LEFT) end
     end
     draw_glider()
@@ -830,7 +816,7 @@ end
 
 function XPluginStart()
     read_config()
-    read_points()
+    places = load_places()
     if PAGES[config.start_page] then page = config.start_page end
     LEFT = XPLMJustification_t.xplm_JustLeft
     CENTER = XPLMJustification_t.xplm_JustCenter

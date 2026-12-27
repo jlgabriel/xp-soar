@@ -1,0 +1,6 @@
+name,code,country,lat,lon,elev,style,rwdir,rwlen,rwwidth,freq,desc,userdata,pics
+"Bitterwasser",FYBJ,NA,2351.882S,01759.799E,1262.0m,2,,,,,"Airfield",,
+"Pokweni",FYPO,NA,2338.952S,01743.838E,1276.0m,2,,,,,"Airfield",,
+"Kiripotib",FY21,NA,2319.629S,01756.982E,1311.0m,2,,,,,"Airfield",,
+-----Related Tasks-----
+"Bitterwasser triangle","Bitterwasser","Bitterwasser","Pokweni","Kiripotib","Bitterwasser","Bitterwasser"

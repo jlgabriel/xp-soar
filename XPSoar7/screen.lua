@@ -256,8 +256,8 @@ local function prepare_map()
     take(W - 90, STRIP - 84, W, STRIP)           -- north and the clock
     if view.message then take(0, STRIP - 124, W, STRIP - 84) end
     prepare_task()
-    for i, p in ipairs(view.places) do
-        local chosen = i == view.goal and not view.task
+    for _, p in ipairs(view.places) do
+        local chosen = p == view.goal and not view.task
         add_mark(p.lat, p.lon, p.name, chosen and color.active or color.text, chosen and 12 or 7)
         if chosen then
             local x, y = project(p.lat, p.lon)

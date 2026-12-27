@@ -11,6 +11,7 @@
 
 require("XPLMDataAccess")
 require("XPLMDisplay")
+require("XPLMNavigation")
 require("XPLMPanelGraphics")
 require("XPLMPlanes")
 require("XPLMPlugin")
@@ -26,7 +27,7 @@ local config = { power_bus = 0, power_min_volts = 10, refresh_hz = 5, thermal_hz
     own_tasks = 1, own_vario = 0, gust_compensation = 0, polar_mass_kg = 0, polar_turn_ms = 0, mc = 1, log_sample = 0 }
 local sim = {}   -- X-Plane's datarefs, always there
 local view = {}  -- what is shown now, made by tick() and read by screen.lua
-local air, link, track, screen -- the other files, loaded in XPluginStart
+local air, link, track, places, screen -- the other files, loaded in XPluginStart
 local folder, polar_line = nil, ""
 
 local function log(msg) print("[XP-Soar 7] " .. msg) end
@@ -179,34 +180,6 @@ local function give_polar()
     local words = { "polar", config.polar_mass_kg, config.polar_turn_ms }
     for v, s in polar_line:gmatch("([%d.]+)%s+([%d.]+)") do words[#words + 1] = v words[#words + 1] = s end
     link.ask(unpack(words))
-end
-
------------------------------------------------------------------------------
--- Known places, from map_points.txt: marks on the map, and somewhere to fly to without a task
------------------------------------------------------------------------------
-
-local places, goal = {}, 0
-
--- The next one with a name (step 1) or the one before (-1): those without are only marks on the map.
-local function choose_place(step)
-    local from = goal == 0 and step < 0 and 1 or goal
-    for i = 1, #places do
-        local k = (from + step * i - 1) % #places + 1
-        if places[k].name ~= "" then goal = k return end
-    end
-end
-
-local function read_places()
-    places, goal = {}, 0
-    local f = io.open(folder .. "map_points.txt", "r")
-    if not f then return end
-    for text in f:lines() do
-        local lat, lon, name = text:match("^%s*(-?[%d.]+)%s+(-?[%d.]+)%s*(.-)%s*$")
-        lat, lon = tonumber(lat), tonumber(lon)
-        if lat and lon then places[#places + 1] = { lat = lat, lon = lon, name = name } end
-    end
-    f:close()
-    for _ = 1, config.start_point do choose_place(1) end
 end
 
 -- Metres and true bearing from one place to another, at sea level on the WGS84 ellipsoid: the straight
@@ -422,7 +395,7 @@ local function prepare_strip(st)
             view.about = "TASK"
         end
     else
-        local p = places[goal]
+        local p = places.goal
         view.name = p and p.name or link.on and "No task" or "---"
         view.about = p and (link.on and "No task" or no_link()) or nil
         view.far_text, view.course = p and F.far(p.m) or NONE, p and p.m >= 50 and p.deg or nil
@@ -618,13 +591,13 @@ local function tick()
     view.wind_from = math.deg(math.atan2(-wx, wz)) % 360
     local clock = XPLMGetDataf(sim.clock)
     view.clock = string.format("%02d:%02d", math.floor(clock / 3600) % 24, math.floor(clock / 60) % 60)
-    for _, p in ipairs(places) do p.m, p.deg = way(view.lat, view.lon, p.lat, p.lon) end
+    places.follow(view.lat, view.lon)
 
     view.page, view.near = page, near_view()
     view.width = near_view() and width.thermal or width.cruise
     view.up = not view.near and config.map_track_up ~= 0 and view.track or 0
     view.ground = config.map ~= 0 and not view.near and view.width >= 20
-    view.places, view.goal = places, goal
+    view.places, view.goal = places.list, places.goal
     view.task, view.nav_index, view.target_index = nil, nil, nil
     if st and st.nav_index then
         view.task, view.nav_index, view.target_index = link.task, st.nav_index, st.target_index
@@ -643,7 +616,7 @@ local function tick()
     view.t = view.now
     if config.log_sample ~= 0 and view.now - logged_at >= 1 then logged_at = view.now log_sample() end
     if screen.device then XPLMAvionicsNeedsDrawing(screen.device) end
-    if link.busy then return -1 end -- reading the tasks folder: a little each frame
+    if link.busy or places.busy then return -1 end -- reading the tasks folder, or X-Plane's airfields: a little each frame
     return 1 / (view.near and config.thermal_hz or config.refresh_hz)
 end
 
@@ -659,7 +632,7 @@ local function turn_point(step) -- POINT: what is looked at, never the task's pr
         if n > 0 then view.cursor = clamp((view.cursor or 1) + step, 1, n) end
         view.armed = nil
     elseif with_task() then link.ask("target", step > 0 and "+1" or "-1")
-    else choose_place(step) end
+    else places.choose(step) end
 end
 
 local function follow_again() -- back to the point flown to
@@ -811,11 +784,11 @@ function XPluginStart()
     else link = load_part("link", find, XPLMGetElapsedTime, log) end
     track = load_part("track", config, sim, metres, reach, function() return vario("te") end)
     screen = load_part("screen", { config = config, sim = sim, view = view, track = track, link = link, boxes = boxes, rows = rows,
-        DEVICE = DEVICE, STALE_S = STALE_S, log = log, places = function() return places end, height = F.height,
+        DEVICE = DEVICE, STALE_S = STALE_S, log = log, height = F.height,
         touch = function(where) touch(where) tick() end, zoom = function(step) zoom(step) tick() end })
     width.cruise, width.thermal = config.map_width_km, config.thermal_width_km
     if FIGURES[config.start_page] or config.start_page == ROUTE or config.start_page == TASKS then page = config.start_page end
-    read_places()
+    places = load_part("places", { root = XPLMGetSystemPath(), way = way, log = log, start = function() return config.start_point end })
     choose_units()
     screen.start()
     for _, c in ipairs(COMMANDS) do

@@ -12,12 +12,13 @@ It works on its own, whatever makes the lift: X-Plane or another program.
   to any point further on.
 - **Thermal page**, by itself when you circle: the track coloured by climb, this climb and the last four.
 - **Vario, netto and speed to fly**, worked out in the instrument.
+- **The nearest airfields on the map**, in any country, from X-Plane's own list, and the points you add.
 - **Four knobs and a touch screen**, for the mouse or the hand in VR.
 
 ![Tasks; the route; looking at the finish; a thermal; finished; the finish seen from another glider](docs/images/pages.jpg)
 
 There are two instruments: the **7 inch**, which does all of this, and a smaller one (4.3, 5.4 or 6.5 inches) with the vario, the thermal, the map and the
-way to a known point, without tasks.
+way to a known place, without tasks.
 
 ## Install
 
@@ -34,6 +35,7 @@ X-Plane's own ASK 21 is never changed. The [pilot's guide](docs/pilot-guide.md) 
 | | |
 |---|---|
 | X-Plane 12.4.4 on Windows, on the monitor | A whole task flown by script in the ASK 21, with no other plugin for it, in calm air |
+| The airfields on the map, at Santiago and in the French Alps | Seen in X-Plane, in both instruments |
 | Wind, height limits, damaged task files | Checked outside X-Plane only |
 | The instrument with its own tasks, flown by hand or in VR | Not yet |
 | macOS and Linux | Not tried; the installer is for Windows |
@@ -45,15 +47,20 @@ X-Plane's own ASK 21 is never changed. The [pilot's guide](docs/pilot-guide.md) 
 | [`XPSoar7`](XPSoar7) | The 7 inch, in Lua for [xLua 2](https://github.com/X-Plane/XLua/releases) |
 | [`XPSoar`](XPSoar) | The smaller one |
 | [`model`](model) | The Python that writes the 3D objects |
+| [`tests`](tests) | The tests of the tasks, the final glide and the known places |
 | [`installer`](installer) | The Windows installer, how it is packed and its tests |
+
+**To put it in another glider,** see [Fitting XP-Soar in a glider](docs/fitting-a-glider.md).
+
+**To run the tests:** `luajit tests/run.lua`, or with Lua 5.1. They need neither X-Plane nor any other plugin. They fly the example tasks from the file to the
+finish, and compare the results with geometry and arithmetic worked out apart.
 
 Each aircraft has its own `config.ini`: the polar, the electrical bus, the units, the page it starts with. With `own_vario = 0` the vario, netto, speed to fly and
 MacCready are read from the datarefs of B21's instruments, in gliders which have them. With `own_tasks = 0` the 7 inch shows the task of
 [XP-Gliding](https://github.com/jlgabriel/xp-gliding) in place of its own.
 
-The tests that fly the task engine step by step against XP-Gliding's are not in this repository.
+The task engine began as XP-Gliding's, in Python. Another set of tests, not in this repository, flies both side by side.
 
 ## Licence
 
-[MIT](LICENSE). xLua 2, which the zip includes, is Laminar Research's, also MIT ([licence](installer/LICENSE-xLua.txt)). The summits in `map_points.txt` are
-© OpenStreetMap contributors (ODbL). No file of Laminar's gliders is given out here.
+[MIT](LICENSE). xLua 2, which the zip includes, is Laminar Research's, also MIT ([licence](installer/LICENSE-xLua.txt)). No file of Laminar's gliders is given out here.

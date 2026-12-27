@@ -1,0 +1,6 @@
+name,code,country,lat,lon,elev,style,rwdir,rwlen,rwwidth,freq,desc,userdata,pics
+"Gap Tallard",LFNA,FR,4427.212N,00602.191E,605.0m,5,,,,,"Airfield",,
+"Serres La Batie",LFTM,FR,4427.437N,00543.630E,706.0m,2,,,,,"Airfield",,
+"Sisteron Vaumeilh",LFNS,FR,4417.188N,00555.751E,539.0m,2,,,,,"Airfield",,
+-----Related Tasks-----
+"Gap short triangle","Gap Tallard","Gap Tallard","Serres La Batie","Sisteron Vaumeilh","Gap Tallard","Gap Tallard"

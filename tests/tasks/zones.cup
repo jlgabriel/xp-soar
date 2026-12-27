@@ -1,0 +1,12 @@
+name,code,country,lat,lon,elev,style,rwdir,rwlen,freq,desc
+"West",W,FJ,1700.000S,17954.000E,10m,1,,,,
+"East, over the date line",E,FJ,1700.000S,17954.000W,20ft,1,,,,
+"South",S,FJ,1730.000S,18000.000E,,1,,,,
+-----Related Tasks-----
+"Date line",,"West","East, over the date line","South","West","West"
+Options,NoStart=10:00:00
+ObsZone=0,Style=2,R1=3000m,A1=180,Line=1
+ObsZone=1,Style=1,R1=3km,A1=45
+ObsZone=2,Style=1,R1=10km,A1=45,R2=500m,A2=180
+ObsZone=3,Style=3,R1=1nm,A1=180
+"Lost",,"West","Nowhere","South","West","West"

@@ -33,7 +33,6 @@ def make(out, xlua=XLUA):
     shutil.copytree(HERE / "tasks", files / "tasks")
     for instrument in ("XPSoar7", "XPSoar"):
         shutil.copytree(ROOT / instrument, files / instrument)
-        shutil.copy2(ROOT / "map_points.txt", files / instrument)
     shutil.copytree(xlua, files / "xlua2", ignore=SKIP)
     shutil.copy2(HERE / "LICENSE-xLua.txt", files / "xlua2")
     return package
