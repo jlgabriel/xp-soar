@@ -15,14 +15,13 @@ local NEAREST = 50        -- of each kind, on the map
 local AROUND_M = 150e3    -- the airfields kept
 local LOOK_M = 50e3       -- gone so far, X-Plane's list is gone through again
 local PICK_M = 2e3        -- and the nearest are chosen again
-local JUMP_M = 20e3       -- from one call to the next: put somewhere else, not flown
 local LONG = 14           -- letters of a name, by whole words
 local SAME_M, SAME_NAME_M = 500, 5000 -- an airfield so near one of the pilot's points is not shown twice
 local WORK_S, A_GO = 0.002, 50
 local MOST = 1000         -- lines read of the pilot's file
 
 local own, airfields = {}, {}
-local here, spare, looked, picked
+local here, looked, picked = {}, nil, nil
 local search              -- going on: at, last, found; how many goes, and the seconds of the longest
 local starting            -- the nearest is to be flown to, once they are known
 
@@ -141,12 +140,7 @@ function P.choose(step)
 end
 
 local function follow(lat, lon)
-    local before = here
-    here, spare = spare or {}, before
     here.lat, here.lon = lat, lon
-    if before and apart(before, here) > JUMP_M then
-        P.goal, looked, starting, airfields = nil, nil, S.start() ~= 0, {}
-    end
     if not looked or apart(looked, here) > LOOK_M then begin_search() end
     if search and go_on() then
         S.log(string.format("known places: %d airfields within %.0f km, %d points of the pilot's; in %d refreshes of the screen, %.0f ms the longest",
@@ -160,6 +154,8 @@ local function follow(lat, lon)
     end
 end
 
+-- The place flown to is the flight's: the pilot changes it, or a new flight, and neither a replay nor a glider put
+-- somewhere else in the same flight does.
 function P.moved() -- a new flight, also one that begins near the last: the nearest again
     P.goal, picked, starting = nil, nil, S.start() ~= 0
 end

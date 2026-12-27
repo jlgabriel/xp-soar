@@ -53,7 +53,8 @@ On pages 1 to 4, touch the figures for the next page and the map to change betwe
 
 PLN soaring tasks are the flight plans that the SSC Task Generator, WeSimGlide's Task Builder and B21 Task Planner write. Areas (AAT) are flown as cylinders.
 
-A task that has lost one of its points, in a damaged file, is not loaded: page 6 lists the file with the reason.
+A task that has lost one of its points, in a damaged file, is not loaded: page 6 lists the file with the reason. The files that could not be
+read come after the tasks: go to one with POINT, and the whole reason is on top.
 
 ## The final glide
 
@@ -81,7 +82,7 @@ Reload the aircraft to see a change. An update keeps your settings.
 
 The map shows the 50 airfields nearest to you, wherever you fly. They come from X-Plane; heliports, seaplane bases and closed airfields are left out. Without a task, the
 instrument flies to the one nearest to where the flight began, and POINT goes on to the next one further away. If there is none within 150 km, it takes the
-first that comes nearer.
+first that comes nearer. The place you choose stays until you change it or begin a new flight.
 
 To add your own, write them in `Output/xp-soar/map_points.txt`, in X-Plane's folder: latitude, longitude and name, one per line. Without a name it is only a mark.
 

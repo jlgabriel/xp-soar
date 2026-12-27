@@ -214,7 +214,7 @@ local function forget_place()
     if progress then progress:forget_place() end
 end
 
-local message, held             -- "new" or "same"; where the glider stands in a pause
+local message, held             -- "new" or "same"; in a pause, once what was flown up to it has counted
 function L.moved(same) message = same and "same" or "new" end -- X-Plane began a flight, or XP-Gliding put the glider near a cloud
 local function new_flight()
     flight = flight + 1
@@ -227,22 +227,24 @@ local function look_from_here() -- from this place a line is crossed; from the n
     if XPLMGetDatai(sim.replay) == 0 then progress:update(now.lat, now.lon, now.t, now.msl) end
 end
 
+local function keep_last()
+    last = last or {}
+    last.t, last.lat, last.lon, last.msl = now.t, now.lat, now.lon, now.msl
+end
+
 local function hold() -- in a pause: moved by hand, it goes on from the new place, and has flown nothing
     if not now.whole then return end
-    if held and T.distance(held.lat, held.lon, now.lat, now.lon) <= HELD_M and math.abs(now.msl - held.msl) <= HELD_M then return end
-    if held or not last then
-        last = nil
-        forget_place()
-        if progress then look_from_here() end
-    end
-    held = { lat = now.lat, lon = now.lon, msl = now.msl }
+    if last and T.distance(last.lat, last.lon, now.lat, now.lon) <= HELD_M and math.abs(now.msl - last.msl) <= HELD_M then return end
+    forget_place()
+    if progress then look_from_here() end
+    keep_last()
 end
 
 local function follow_flight()
     if XPLMGetDatai(sim.replay) ~= 0 then return end
-    if message then
+    if message and now.whole then
         local same = message == "same"
-        message, held = nil, nil
+        message = nil
         log(same and "put near a cloud: the task goes on" or "a new flight: the task is to be started")
         if same then
             if last and progress then progress:clock_moved(now.t - last.t) end
@@ -250,8 +252,10 @@ local function follow_flight()
             forget_place()
         else new_flight() end
     end
-    if XPLMGetDatai(sim.paused) ~= 0 then hold() return end
-    held = nil
+    local paused = XPLMGetDatai(sim.paused) ~= 0
+    if not paused then held = false
+    elseif held or not last or now.t <= last.t then held = true hold() return end
+    -- so the first look in a pause goes on: the glider flew up to it, and a LOAD in the pause would lose a start crossed there
     if last and now.t == last.t then return end
     if not now.whole then -- `last` stays: the next good place is held against it, as it may be another
         if progress then progress:forget_place() end
@@ -264,8 +268,8 @@ local function follow_flight()
             forget_place()
         end
     end
-    last = last or {}
-    last.t, last.lat, last.lon, last.msl = now.t, now.lat, now.lon, now.msl
+    keep_last()
+    held = paused
     -- the energy of the speed through the air as the wind now makes it, so that a gust at either end is no climb
     local through = (now.vx - now.wx) ^ 2 + (now.vy - now.wy) ^ 2 + (now.vz - now.wz) ^ 2
     if finite(through) then climbs.add(now.t, now.msl + through / (2 * GRAVITY), S.circling() ~= 0) end

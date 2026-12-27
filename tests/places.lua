@@ -61,6 +61,16 @@ test("a new flight near the last flies to the nearest again, and a flight that g
     p.moved() go(p, 0.05, 0) same(p.goal.name, "BBBB")
 end)
 
+test("a place chosen outlasts a replay, or a glider put 22 km away, whatever start_point says", function()
+    for _, first in ipairs({ 1, 0 }) do
+        local p = start({ { 0, 0, "AAAA", "" }, { 0.2, 0, "BBBB", "" }, { 0.4, 0, "CCCC", "" } }, nil, first)
+        go(p, 0, 0) p.choose(-1) same(p.goal.name, "CCCC")
+        go(p, 0.2, 0) same(p.goal.name, "CCCC") near(p.goal.m, 0.2 * 111194.93, 1)
+        go(p, 0, 0) same(p.goal.name, "CCCC")
+        p.moved() go(p, 0.2, 0) same(p.goal and p.goal.name, first == 1 and "BBBB" or nil)
+    end
+end)
+
 test("the next is by the distance now, not when they were last put in order", function()
     local p = start({ { 0, 0, "AAAA", "" }, { -0.02, 0, "BBBB", "" }, { 0.03, 0, "CCCC", "" } })
     go(p, 0, 0)
@@ -90,12 +100,15 @@ test("start_point = 0: none until one is asked for", function()
     p.choose(-1) same(p.goal.name, "LFBB")
 end)
 
-test("flown away from, the one flown to stays; put somewhere else, the nearest there", function()
+test("the one flown to is the flight's: far away, or put somewhere else in it, it stays; in a new flight, the nearest there", function()
     local p = start({ { 45, 6, "LFAA", "" }, { 49, 6, "LFZZ", "" }, { -33, -70, "SCAA", "" } })
     go(p, 45, 6)
     for lat = 45, 49, 0.05 do go(p, lat, 6) end
     same(p.goal.name, "LFAA") near(p.goal.m, 4 * 111194.93, 6000) same(names(p), "LFZZ LFAA")
-    go(p, -33.1, -70) same(p.goal.name, "SCAA") same(names(p), "SCAA")
+    go(p, -33.1, -70) same(p.goal.name, "LFAA") same(names(p), "SCAA LFAA")
+    p.choose(1) same(p.goal.name, "SCAA", "the next after the furthest is the nearest")
+    go(p, 45, 6) same(p.goal.name, "SCAA") same(names(p), "LFAA SCAA")
+    p.moved() go(p, 45, 6) same(p.goal.name, "LFAA") same(names(p), "LFAA")
 end)
 
 test("only the 50 nearest of a crowd, and the search goes a little at a time", function()

@@ -190,9 +190,32 @@ end)
 test("the line crossed just before a pause counts", function()
     local nav, task = loaded()
     by_the_start(task, -3) X.tick(0.2)
-    X.sim.paused = 1 by_the_start(task, 2) X.tick(0)
-    X.sim.paused = 0 by_the_start(task, 3) X.tick(0.2)
-    same(nav.st.nav_started, 1)
+    X.sim.paused = 1 by_the_start(task, 2) X.tick(0.2) -- X-Plane's clock and the place stop together, after the last look
+    near(nav.st.nav_task_s, 0.08, 0.001, "at once, in the pause")
+    X.load(1)
+    same(nav.task, task, "and one touch does not lose it") same(nav.tasks.note ~= nil, true)
+    X.tick(0) near(nav.st.nav_task_s, 0.08, 0.001, "the clock stands")
+    X.sim.paused = 0 by_the_start(task, 8) X.tick(0.2)
+    near(nav.st.nav_task_s, 0.28, 0.001)
+end)
+
+test("put near a cloud the task's clock goes on, also after the glider was moved in a pause", function()
+    for _, how in ipairs({ "flying", "paused", "moved", "moved twice", "a reading lost" }) do
+        local nav, task = loaded()
+        by_the_start(task, -3) X.tick(0.2) by_the_start(task, 3) X.tick(0.2)
+        for _ = 1, 30 do X.tick(1) end
+        near(nav.st.nav_task_s, 30.1, 0.001)
+        if how ~= "flying" and how ~= "a reading lost" then X.sim.paused = 1 X.tick(0) end
+        if how:find("moved") then by_the_start(task, 103) X.tick(0) end
+        if how == "moved twice" then by_the_start(task, 500) X.tick(0) end
+        nav.moved(true)
+        X.sim.time = 0 X.sim.lat = X.sim.lat + 0.05
+        local lat = X.sim.lat
+        if how == "a reading lost" then X.sim.lat = 0 / 0 end
+        X.tick(0) X.sim.lat = lat X.tick(0)
+        X.sim.paused = 0 X.tick(1)
+        near(nav.st.nav_task_s, 31.1, 0.001, how) same(nav.st.flight, 1) same(nav.st.nav_index, 1)
+    end
 end)
 
 local function slowly(f) -- files gone on with once at each refresh, whatever this computer's speed

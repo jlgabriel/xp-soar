@@ -533,7 +533,6 @@ local function prepare_map()
     map_view.datLat, map_view.datLon, map_view.trueRotation = lat, lon, up
     map_view.mapRange = config.map_width_km / 2 / 1.852
     map_view.acfAlt = XPLMGetDatad(sim.height) / 0.3048
-    places.follow(lat, lon)
     for _, p in ipairs(places.list) do
         local px, a = p.m * W / (config.map_width_km * 1000), math.rad(p.deg - up)
         p.x, p.y = W / 2 + px * math.sin(a), VIEW / 2 + px * math.cos(a)
@@ -569,17 +568,16 @@ local function log_map()
 end
 
 -- A new flight flies to the nearest place again; put near a cloud by XP-Gliding, which X-Plane tells the same way, it is the
--- same flight: its command, if there is one, tells.
-local PLACED_S = 15
-local moved, placed, near_cloud
+-- same flight: its command, if there is one, tells, as X-Plane sends the message from inside it, in the same cycle.
+local moved_at, placed_at, near_cloud -- the first two: X-Plane's cycles
 local function was_placed(_, phase)
-    if phase == XPLMCommandPhase.xplm_CommandBegin then placed = XPLMGetElapsedTime() end
+    if phase == XPLMCommandPhase.xplm_CommandBegin then placed_at = XPLMGetCycleNumber() end
     return true
 end
 local function follow_moved()
-    if not moved then return end
-    if not (placed and XPLMGetElapsedTime() - placed < PLACED_S) then places.moved() end
-    moved, placed = nil, nil
+    if not moved_at then return end
+    if moved_at ~= placed_at then places.moved() end
+    moved_at = nil
 end
 
 local function tick()
@@ -590,6 +588,7 @@ local function tick()
     sample.lost = not (finite(XPLMGetDatad(sim.lat)) and finite(XPLMGetDatad(sim.lon)) and finite(XPLMGetDatad(sim.height))
         and finite(XPLMGetDataf(sim.heading)) and finite(XPLMGetDataf(sim.track)))
     if PAGES[page].thermal then prepare_track() prepare_glider(MAP / 2, 0) end
+    places.follow(XPLMGetDatad(sim.lat), XPLMGetDatad(sim.lon)) -- on every page: the nearest is that of where the flight began
     if PAGES[page].map then prepare_map() end
     for i, box in ipairs(PAGES[page]) do sample.text[i] = read_box(box) end
     sample.avg = PAGES[page].thermal and config.own_vario ~= 0 and read_box(AVG) or nil
@@ -601,7 +600,7 @@ local function tick()
         if PAGES[page].map then log_map() end
     end
     if device then XPLMAvionicsNeedsDrawing(device) end
-    if PAGES[page].map and places.busy then return -1 end -- X-Plane's airfields, a little each frame
+    if places.busy then return -1 end -- X-Plane's airfields, a little each frame
     return 1 / (PAGES[page].thermal and config.thermal_hz or PAGES[page].map and config.map_hz
         or config.refresh_hz)
 end
@@ -934,5 +933,5 @@ function XPluginDisable()
 end
 
 function XPluginReceiveMessage(_, message, about)
-    if message == XPLM_MSG_AIRPORT_LOADED or message == XPLM_MSG_PLANE_LOADED and about == 0 then moved = true end
+    if message == XPLM_MSG_AIRPORT_LOADED or message == XPLM_MSG_PLANE_LOADED and about == 0 then moved_at = XPLMGetCycleNumber() end
 end

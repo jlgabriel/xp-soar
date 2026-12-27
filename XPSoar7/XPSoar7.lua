@@ -456,14 +456,23 @@ local function prepare_route(st)
     end
 end
 
--- The row chosen is a task and not a place in the list: when the list is read again it goes with its task. With that task
--- gone another row takes the mark, and a touch in the next second, still meant for the one before, loads nothing.
+-- The row chosen, a task or a file that was not read, is that one and not a place in the list: when the list is read again
+-- it goes with it. With that one gone another row takes the mark, and a touch in the next second, still meant for the one
+-- before, loads nothing.
 local SETTLE_S = 1
+local function row_of(list, k) -- the tasks first, and then what was not read; and which it is
+    local r, b = list.rows[k], list.bad[k - #list.rows]
+    return r, b, r and r.id or b and table.concat({ "not read", b.file, b.why }, "\t")
+end
+
 local function follow_chosen(list)
     if list.rev == view.list_rev then return end
     view.list_rev = list.rev
     if not (view.cursor and view.chosen_id) then return end
-    for i, r in ipairs(list.rows) do if r.id == view.chosen_id then view.cursor = i return end end
+    for k = 1, #list.rows + #list.bad do
+        local _, _, id = row_of(list, k)
+        if id == view.chosen_id then view.cursor = k return end
+    end
     view.slipped = view.now
 end
 
@@ -477,20 +486,22 @@ local function prepare_tasks()
     end
     local n, all = #list.rows, #list.rows + #list.bad
     follow_chosen(list)
-    view.cursor = n > 0 and clamp(view.cursor or math.max(1, list.loaded), 1, n) or nil
-    view.chosen_id = view.cursor and list.rows[view.cursor].id
+    if n > 0 and not view.cursor then view.cursor = math.max(1, list.loaded) end
+    view.cursor = view.cursor and all > 0 and clamp(view.cursor, 1, all) or nil
+    local _, unread, id = row_of(list, view.cursor or 0)
+    view.chosen_id = id
     view.note = list.note or n .. (n == 1 and " task" or " tasks") .. (#list.bad > 0 and ", " .. #list.bad .. (config.own_tasks ~= 0 and " not read" or " files without") or "")
+    if unread then view.note, view.buttons[3] = unread.why, "" end -- the whole reason, which its row may cut; nothing to load
     local from = window_of(all, view.cursor or 1)
     view.shown_rows = math.min(ROWS, all)
     for i = 1, view.shown_rows do
         local k = from + i - 1
-        local r = list.rows[k]
+        local r, b = row_of(list, k)
         if r then
             row(i, k == list.loaded and "*" or "", r.name, string.format("%s %s, %d points, %s", F.far(r.total), U.far, r.points, r.file),
                 k == list.loaded and "active" or "text", k == view.cursor)
         else
-            local b = list.bad[k - n]
-            row(i, "!", b.file, b.why, "past", false)
+            row(i, "!", b.file, b.why, "past", k == view.cursor)
         end
     end
 end
@@ -569,17 +580,17 @@ end
 local function shows_now() return view.t and XPLMGetElapsedTime() - view.t < STALE_S end -- else the screen has dashes
 
 -- X-Plane's message for a flight that begins, and its clock starting again, come too when XP-Gliding puts the glider near
--- a cloud, which is the same flight: its command, if there is one, is the only thing that tells (X-Plane 12.4.4, 2026-12-27).
-local PLACED_S = 15
-local moved, placed, near_cloud
+-- a cloud, which is the same flight: its command, if there is one, is the only thing that tells. X-Plane sends the message
+-- from inside it, so in the same cycle; that of a flight begun right after it came in the next one (12.4.4, 2026-12-27).
+local moved_at, placed_at, near_cloud -- the first two: X-Plane's cycles
 local function was_placed(_, phase)
-    if phase == XPLMCommandPhase.xplm_CommandBegin then placed = XPLMGetElapsedTime() end
+    if phase == XPLMCommandPhase.xplm_CommandBegin then placed_at = XPLMGetCycleNumber() end
     return true
 end
 local function follow_moved()
-    if not moved then return end
-    local same = placed and XPLMGetElapsedTime() - placed < PLACED_S
-    moved, placed = nil, nil
+    if not moved_at then return end
+    local same = moved_at == placed_at
+    moved_at = nil
     if link.moved then link.moved(same) end
     if not same then places.moved() end
 end
@@ -649,8 +660,8 @@ local function with_task() return link.on and link.st and link.st.nav_index end
 
 local function turn_point(step) -- POINT: what is looked at, never the task's progress
     if page == TASKS then
-        local n = link.tasks and #link.tasks.rows or 0
-        if n > 0 then view.cursor = clamp((view.cursor or 1) + step, 1, n) end
+        local n = link.tasks and #link.tasks.rows + #link.tasks.bad or 0
+        if n > 0 then view.cursor = clamp((view.cursor or 0) + step, 1, n) end
         view.armed = nil
     elseif with_task() then link.ask("target", step > 0 and "+1" or "-1")
     else places.choose(step) end
@@ -669,11 +680,13 @@ local function step_from_here(step) -- a button: from the point on the screen, i
     link.ask("step", step > 0 and "+1" or "-1", tostring(st.task_rev), tostring(st.nav_finished == 1 and st.nav_count or st.nav_index))
 end
 
+local function chosen_task() return link.tasks and view.cursor and link.tasks.rows[view.cursor] end -- not a file that was not read
+
 -- Over a task being flown only at the second touch, and then over that task and no other. After a single one
 -- XP-Gliding does not do it if the start was crossed meanwhile, and says so in the list's note.
 local function load_chosen(confirmed)
     local tasks = link.tasks
-    if not (tasks and view.cursor and tasks.rows[view.cursor]) then return end
+    if not chosen_task() then return end
     if view.slipped and XPLMGetElapsedTime() - view.slipped < SETTLE_S then return end
     loading = { run = link.run, rev = link.task and link.task.rev }
     link.ask("load", tostring(view.cursor), tostring(tasks.rev), confirmed and tostring(link.st.task_rev) or nil)
@@ -709,7 +722,7 @@ function TOUCH.middle()
 end
 function TOUCH.right()
     if page == ROUTE then twice("right", function() step_from_here(1) end)
-    elseif page == TASKS then if flying_task() then twice("right", function() load_chosen(true) end) else load_chosen(false) end
+    elseif page == TASKS then if not chosen_task() then return elseif flying_task() then twice("right", function() load_chosen(true) end) else load_chosen(false) end
     else touch_figures() end
 end
 
@@ -863,5 +876,5 @@ function XPluginDisable()
 end
 
 function XPluginReceiveMessage(_, message, about)
-    if message == XPLM_MSG_AIRPORT_LOADED or message == XPLM_MSG_PLANE_LOADED and about == 0 then moved = true end
+    if message == XPLM_MSG_AIRPORT_LOADED or message == XPLM_MSG_PLANE_LOADED and about == 0 then moved_at = XPLMGetCycleNumber() end
 end
