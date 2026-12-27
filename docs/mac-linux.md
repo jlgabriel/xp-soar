@@ -9,6 +9,7 @@ X-Plane's own ASK 21 is only read. It takes four steps, in the Terminal.
 ## What you need
 
 - X-Plane 12.4.4 or later, with its own Schleicher ASK 21.
+- On a Mac, macOS 15 (Sequoia) or later: xLua 2 is built for it, and on an older one it may not load. Apple Silicon and Intel both serve.
 - On Linux, one with glibc 2.34 or later, as Ubuntu 22.04 has: xLua 2 asks for it.
 - Python 3.9 or later. Write `python3 --version` in the Terminal to see yours. Most Linux systems have it. If a Mac offers to install the *command line developer
   tools*, accept: they are Apple's, and Python comes with them.
