@@ -207,8 +207,8 @@ local function task_of(plan, title, entries)
     start = start or (count > 2 and 2 or 1)
     finish = finish or (count > 2 and count - 1 or count)
     if finish <= start then return none("its finish is not after its start") end
-    for i = start, finish do -- without one of its points it would be another task, and shorter
-        if not entries[i].point then return none(entries[i].name .. ": its place is not understood") end
+    for i = start, finish do -- without one of its points it would be another task, and shorter. The reason first, as a long name may be cut
+        if not entries[i].point then return none("place not understood: " .. entries[i].name) end
     end
     local task = { name = title, points = {}, zones = {}, remarks = {},
         takeoff = start > 1 and entries[1].point or nil, landing = finish < count and entries[count].point or nil }

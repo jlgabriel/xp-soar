@@ -15,7 +15,7 @@ local function binary(path, limit)
     if not f then return nil, err end
     local bytes, why = f:read(limit+1)
     f:close()
-    if not bytes then return nil, why or "empty or unreadable" end
+    if not bytes then return nil, why or "empty file" end
     if #bytes > limit then return nil, "file too large" end
     return bytes
 end
@@ -34,6 +34,7 @@ local function indexed(dir, reason)
     return names, binary, "index.txt ("..reason..")"
 end
 
+local NO_FOLDER = {[2]="there is no folder Output/xp-soar/tasks",[13]="the system does not let the folder be read"} -- ENOENT, EACCES
 local function unix(ffi,dir)
     local mac = ffi.os == "OSX"
     assert((mac and (ffi.arch=="arm64" or ffi.arch=="x64")) or
@@ -73,7 +74,10 @@ local function unix(ffi,dir)
     end
     return function()
         local d = open(dir)
-        if d == nil then return nil,"opendir "..ffi.errno() end
+        if d == nil then
+            local err = ffi.errno()
+            return nil,NO_FOLDER[err] or "opendir "..err
+        end
         local ok, result, err = pcall(collect,d)
         close(d)
         if not ok then return nil,tostring(result) end

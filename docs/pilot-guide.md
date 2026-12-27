@@ -57,7 +57,8 @@ On pages 1 to 4, touch the figures for the next page and the map to change betwe
 PLN soaring tasks are the flight plans that the SSC Task Generator, WeSimGlide's Task Builder and B21 Task Planner write. Areas (AAT) are flown as cylinders.
 
 A task that has lost one of its points, in a damaged file, is not loaded: page 6 lists the file with the reason. The files that could not be
-read come after the tasks: go to one with POINT, and the whole reason is on top.
+read come after the tasks: go to one with POINT, and the reason is on top. X-Plane's `Log.txt` has it whole when
+it is too long for the screen.
 
 ## The final glide
 

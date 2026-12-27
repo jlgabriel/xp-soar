@@ -254,6 +254,30 @@ test("a load still being read is not done in the next flight, nor after the task
     end
 end)
 
+test("a load of the flight before is not done, whatever X-Plane gives as the new flight begins", function()
+    if not jit then return end -- plain Lua reads it in one go
+    for _, how in ipairs({ "lat", "lon", "height", "time", "replay", "put near a cloud next" }) do
+        local nav = X.start({ ["a.cup"] = example("santiago-short-triangle"), ["b.cup"] = LONG })
+        X.tick(0) X.load(1)
+        slowly(function()
+            nav.ask("load", "2", tostring(nav.tasks.rev))
+            nav.follow()
+            assert(nav.busy and nav.task.name == "Santiago short triangle", "it should still be reading")
+        end)
+        nav.moved()
+        X.sim.time = 0
+        local lost = X.sim[how] and how or "lat"
+        local was = X.sim[lost]
+        X.sim[lost] = how == "replay" and 1 or 0 / 0
+        if how == "put near a cloud next" then nav.moved(true) end
+        X.tick(0) -- the file is read to its end here
+        X.sim[lost] = was
+        X.tick(0)
+        same(nav.st.flight .. " " .. nav.task.name, "2 Santiago short triangle", how)
+        X.load(2) same(nav.task.name, "Gap short triangle", how .. ", asked in the new flight")
+    end
+end)
+
 test("an elevation corrected in the file is the one used, with the list read before", function()
     local files = { ["a.cup"] = GAP["gap.cup"] }
     local nav = X.start(files)

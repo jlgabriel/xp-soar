@@ -491,7 +491,7 @@ local function prepare_tasks()
     local _, unread, id = row_of(list, view.cursor or 0)
     view.chosen_id = id
     view.note = list.note or n .. (n == 1 and " task" or " tasks") .. (#list.bad > 0 and ", " .. #list.bad .. (config.own_tasks ~= 0 and " not read" or " files without") or "")
-    if unread then view.note, view.buttons[3] = unread.why, "" end -- the whole reason, which its row may cut; nothing to load
+    if unread then view.note, view.buttons[3] = unread.why, "" end -- the reason, with more room than in its row; nothing to load
     local from = window_of(all, view.cursor or 1)
     view.shown_rows = math.min(ROWS, all)
     for i = 1, view.shown_rows do

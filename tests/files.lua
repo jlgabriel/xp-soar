@@ -73,7 +73,7 @@ test("a flight plan with a place that is not understood is no shorter task", fun
     for i, name in ipairs({ [2] = "Start", [3] = "Ridge", [4] = "Basin", [5] = "Finish" }) do
         local found = spoiled(i)
         same(#found.tasks, 0, name)
-        same(found.lost[1], name .. ": its place is not understood")
+        same(found.lost[1], "place not understood: " .. name)
     end
     for i, left in pairs({ [1] = "landing", [6] = "takeoff" }) do -- the airfields before and after are no part of it
         local def = spoiled(i).tasks[1]
@@ -145,4 +145,17 @@ test("a big file is read a little at a time", function()
     rests = 0
     cup.read(table.concat(lines, "\n"))
     same(rests, 50)
+end)
+
+test("the tasks folder of this computer: what is in it, and why there is nothing", function()
+    if not jit then return end -- without LuaJIT there is no list of a folder, only index.txt
+    local folder = part("taskfiles", ROOT .. "/tests/folder")
+    same(table.concat(folder.list(), " "), "empty.cup good.cup")
+    same(#cup.read(folder.read("good.cup")).tasks, 1)
+    local bytes, why = folder.read("empty.cup")
+    same(bytes, nil) same(why, "empty file")
+    same(folder.read("notes.txt"), nil)
+    local names
+    names, why = part("taskfiles", ROOT .. "/tests/no such folder").list()
+    same(names, nil) same(why, "there is no folder Output/xp-soar/tasks")
 end)

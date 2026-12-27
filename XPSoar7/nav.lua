@@ -214,14 +214,18 @@ local function forget_place()
     if progress then progress:forget_place() end
 end
 
-local message, held             -- "new" or "same"; in a pause, once what was flown up to it has counted
-function L.moved(same) message = same and "same" or "new" end -- X-Plane began a flight, or XP-Gliding put the glider near a cloud
+local placed, held -- put near a cloud, and not yet counted; in a pause, once what was flown up to it has counted
 local function new_flight()
     flight = flight + 1
     if progress then progress = T.progress(L.task) end
-    told, last, second = {}, nil, nil
+    told, last, second, placed = {}, nil, nil, false
     forget_place()
+    log("a new flight: the task is to be started")
 end
+
+-- X-Plane began a flight, or XP-Gliding put the glider near a cloud. A new flight is one at once, whatever the readings are:
+-- a file still being read for the one before must not become its task. The other waits for the clock, to go on from it.
+function L.moved(same) if same then placed = true else new_flight() end end
 
 local function look_from_here() -- from this place a line is crossed; from the next look on it would be lost
     if XPLMGetDatai(sim.replay) == 0 then progress:update(now.lat, now.lon, now.t, now.msl) end
@@ -242,15 +246,12 @@ end
 
 local function follow_flight()
     if XPLMGetDatai(sim.replay) ~= 0 then return end
-    if message and now.whole then
-        local same = message == "same"
-        message = nil
-        log(same and "put near a cloud: the task goes on" or "a new flight: the task is to be started")
-        if same then
-            if last and progress then progress:clock_moved(now.t - last.t) end
-            last, second, told = nil, nil, {}
-            forget_place()
-        else new_flight() end
+    if placed and now.whole then
+        placed = false
+        log("put near a cloud: the task goes on")
+        if last and progress then progress:clock_moved(now.t - last.t) end
+        last, second, told = nil, nil, {}
+        forget_place()
     end
     local paused = XPLMGetDatai(sim.paused) ~= 0
     if not paused then held = false
