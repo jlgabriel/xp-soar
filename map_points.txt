@@ -1,0 +1,16 @@
+; Known places, shown on the map and to fly to without a task: latitude, longitude, name. Lines without a name are only
+; marks. The installer puts this file beside the script; change it there for where you fly.
+; Runway ends: X-Plane's own apt.dat (Global Airports, 2026-11-17).
+-33.4612316 -70.5480687 SCTB
+-33.4512305 -70.5453015
+-33.3811504 -70.5851313 SCLC
+-33.3799101 -70.5772205
+-33.4098350 -70.7849086 SCEL
+-33.3760605 -70.7867314
+; Summits: © OpenStreetMap contributors (ODbL), read 2026-12-25.
+-33.3507682 -70.5821636 Manquehue
+-33.4203240 -70.6298493 S. Cristobal
+-33.3905979 -70.7110436 Renca
+-33.4264597 -70.4348721 Provincia
+-33.4857957 -70.4387891 S. Ramon
+-33.2368382 -70.2144495 El Plomo

@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+dist/
+*.zip
+
+# xLua 2, if unpacked here for make_package.py
+/xlua2/
+
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
