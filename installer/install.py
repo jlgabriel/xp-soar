@@ -1,8 +1,13 @@
-"""Put XP-Soar in the pilot's own copy of Laminar's ASK 21: what install.ps1 does, in Python. Not given out: the tests hold
-the installer against it, byte by byte.
+"""Put XP-Soar in a copy of X-Plane 12's own ASK 21, on macOS and Linux. Needs Python 3.9 or later and nothing else.
 
-None of Laminar's files are given out with XP-Soar: the few lines they need are changed in the copy, which the pilot made
-by duplicating the glider's folder. In the copy:
+    python3 install.py "/path/to/X-Plane 12"             a copy of the ASK 21 with the 7 inch; again, brings it up to date
+    python3 install.py "/path/to/X-Plane 12" --small     with the 5.4 inch, or changes that copy's 7 inch for it
+
+It is run in the folder XP-Soar that comes out of the zip, beside `files`. docs/mac-linux.md goes step by step. The same work
+as install.ps1, the installer for Windows: test_windows.py holds one against the other, byte by byte.
+
+None of Laminar's files are given out with XP-Soar: the few lines they need are changed in the copy. X-Plane's own ASK 21 is
+only read. In the copy:
 
     ASK21.acf             one more object, XP-Soar's, and the name in X-Plane's list
     ASK21_cockpit.obj     without the magnet of the tablet arm: in VR X-Plane hangs its own tablet there
@@ -11,9 +16,11 @@ by duplicating the glider's folder. In the copy:
 What was there before is kept in the copy's folder `xp-soar-before`. Everything is worked out and checked before the first
 file is written; if writing fails, what was written is undone. Text is handled as latin-1, which gives back every byte.
 """
+import argparse
 import os
 import re
 import shutil
+import sys
 from pathlib import Path
 
 ACF, COCKPIT = "ASK21.acf", "ASK21_cockpit.obj"
@@ -298,3 +305,55 @@ def install(folder, instrument, files):
                 write(path, undo[path])
         raise InstallError(f"a file could not be written, and nothing was changed ({e})") from e
     return fresh
+
+
+def make(xplane, instrument, files):
+    """The copy of the ASK 21 with the instrument in it: a new one, or the one made before, brought up to date. Gives its folder
+    and whether it is new. What fails in a new copy leaves no copy."""
+    aircraft = Path(xplane) / "Aircraft"
+    original, copy = aircraft / "Laminar Research" / NAME, aircraft / "Extra Aircraft" / NEW_NAME
+    if not (original / ACF).is_file():
+        raise InstallError(f"X-Plane 12's ASK 21 is not in {original}")
+    new = not copy.exists()
+    try:
+        if new:
+            shutil.copytree(original, copy)
+        install(copy, instrument, files)
+    except (OSError, InstallError):
+        if new:
+            shutil.rmtree(copy, ignore_errors=True)
+        raise
+    return copy, new
+
+
+def add_tasks(xplane, files):
+    """The folder for the pilot's tasks, with the example ones if it has none."""
+    tasks = Path(xplane) / "Output" / "xp-soar" / "tasks"
+    tasks.mkdir(parents=True, exist_ok=True)
+    if not any(p.suffix.lower() in (".cup", ".pln") for p in tasks.iterdir()):
+        for path in sorted((Path(files) / "tasks").glob("*.cup")):
+            (tasks / path.name).write_bytes(path.read_bytes())
+    return tasks
+
+
+def main(args=None):
+    ap = argparse.ArgumentParser(description="Put XP-Soar in a copy of X-Plane 12's own ASK 21.")
+    ap.add_argument("xplane", type=Path, help="the folder of X-Plane 12")
+    ap.add_argument("--small", action="store_true", help="the 5.4 inch instrument, without tasks, in place of the 7 inch")
+    ap.add_argument("--files", type=Path, default=Path(__file__).resolve().parent / "files", help="the folder files of the zip, if it is not here")
+    a = ap.parse_args(args)
+    instrument = "XPSoar" if a.small else "XPSoar7"
+    try:
+        copy, new = make(a.xplane, instrument, a.files)
+        tasks = add_tasks(a.xplane, a.files)
+    except (OSError, InstallError) as e:
+        print(f"XP-Soar was not installed: {e}", file=sys.stderr)
+        return 1
+    print(f"Done: the {INSTRUMENTS[instrument]} is in {copy}" + ("" if new else ", which was there already"))
+    print(f'In X-Plane, choose the aircraft "{NEW_NAME}".')
+    print(f"Tasks (CUP and PLN files) go in {tasks}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

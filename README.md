@@ -45,11 +45,15 @@ way to a known place, without tasks.
 
 ## Install
 
-For X-Plane's own Schleicher ASK 21, on Windows, X-Plane 12.4.4 or later. Nothing else has to be installed.
+For X-Plane's own Schleicher ASK 21, X-Plane 12.4.4 or later. Nothing else has to be installed.
+
+**On Windows:**
 
 1. Download `XP-Soar-…-Windows.zip` from the [latest release](https://github.com/jlgabriel/xp-soar/releases/latest) and unpack it anywhere.
 2. Double-click *Install XP-Soar* and choose *Make a new copy with it*.
 3. Load *Schleicher ASK 21 XP-Soar* in X-Plane.
+
+**On macOS or Linux** the steps are [others](docs/mac-linux.md), in the Terminal. Nobody has flown it there yet: if you try, tell us how it went.
 
 X-Plane's own ASK 21 is never changed. Then follow the [pilot's manual](docs/pilot-guide.md): it goes from here to [your first task](docs/pilot-guide.md#your-first-task), and explains each
 page, figure and setting.
@@ -65,7 +69,7 @@ Version 0.9, the first public one ([what it has](CHANGELOG.md)).
 | The arrival height in a crosswind | The ASK 21 flown by script at the speed the instrument planned, 8 kt of wind from the side: the arrival height stayed within 2 m (−84, −83, −82 m) for 3.7 km |
 | Installed from the zip as a pilot would | With no other plugin for it, on the computer it was made on |
 | Checked outside X-Plane only | Height limits, areas, most kinds of damaged task files |
-| Not tried | A long final glide flown to its end in wind; another pilot's computer; macOS and Linux, where the installer does not run |
+| Not tried | A long final glide flown to its end in wind; another pilot's computer; X-Plane on macOS and Linux ([what is known](docs/mac-linux.md#what-has-been-tried)) |
 
 Something wrong? Open an [issue](https://github.com/jlgabriel/xp-soar/issues) with X-Plane's `Log.txt`: it has the version and what the instrument did.
 
@@ -77,7 +81,7 @@ Something wrong? Open an [issue](https://github.com/jlgabriel/xp-soar/issues) wi
 | [`XPSoar`](XPSoar) | The smaller one |
 | [`model`](model) | The Python that writes the 3D objects |
 | [`tests`](tests) | The tests of the tasks, the final glide and the known places |
-| [`installer`](installer) | The Windows installer, how it is packed and its tests |
+| [`installer`](installer) | The installers, for Windows and for macOS and Linux, how they are packed and their tests |
 
 **To put it in another glider,** see [Fitting XP-Soar in a glider](docs/fitting-a-glider.md).
 

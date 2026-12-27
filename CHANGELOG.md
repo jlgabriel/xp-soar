@@ -2,6 +2,10 @@
 
 What changes for a pilot in each version.
 
+## After 0.9
+
+- **Steps to install it on [macOS and Linux](docs/mac-linux.md),** with an installer in Python. Nobody has flown it there yet.
+
 ## 0.9
 
 The first public version, for X-Plane 12.4.4 or later on Windows, in X-Plane's own Schleicher ASK 21.

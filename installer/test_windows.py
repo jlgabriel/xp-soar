@@ -1,4 +1,4 @@
-"""The Windows installer (install.ps1) against reference.py, byte by byte, on copies of X-Plane's own ASK 21 (read, never
+"""The Windows installer (install.ps1) against install.py, byte by byte, on copies of X-Plane's own ASK 21 (read, never
 written), run by the PowerShell that comes with Windows.
 
     python -m pytest test_windows.py      needs XPLANE12, X-Plane 12's folder, and XLUA2 (see make_package.py)
@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
+import install as core
 import make_package
-import reference as core
 
 ASK21 = Path(os.environ.get("XPLANE12", "X-Plane 12")) / "Aircraft" / "Laminar Research" / "Schleicher ASK 21"
 SCRIPTS = Path("plugins/xlua/scripts")

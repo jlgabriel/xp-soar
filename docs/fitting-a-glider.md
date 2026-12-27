@@ -31,7 +31,7 @@ It has been fitted in two gliders: X-Plane's ASK 21, on its tablet arm, and the 
 | Screen | 91.5 x 152.5 mm, 480 x 800 pixels |
 
 To make it move with a canopy or an arm, put your animation in place of the lines `# MOUNT_BEGIN` and `# MOUNT_END` of the object. The
-[installer](../installer/reference.py) does so for the ASK 21, in `on_arm`. The line `# GROWN` between them is a comment, and may stay.
+[installer](../installer/install.py) does so for the ASK 21, in `on_arm`. The line `# GROWN` between them is a comment, and may stay.
 
 If X-Plane's own tablet hangs in the same place in VR, take out its `MAGNET` line.
 

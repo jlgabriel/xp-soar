@@ -14,5 +14,5 @@ test("the version, which each instrument writes in Log.txt", function()
     for _, path in ipairs({ "XPSoar/XPSoar.lua", "XPSoar7/XPSoar7.lua" }) do
         same(bytes_of(path):match('\nlocal VERSION = "([^"]+)"'), version, path)
     end
-    same(bytes_of("CHANGELOG.md"):match("\n## (%S+)"), version, "the first in CHANGELOG.md")
+    same(bytes_of("CHANGELOG.md"):match("\n## (%d%S*)"), version, "the first version in CHANGELOG.md")
 end)

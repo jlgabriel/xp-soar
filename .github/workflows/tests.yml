@@ -1,5 +1,5 @@
-# XP-Soar's own tests, under the interpreter that flies (LuaJIT) and an ordinary Lua 5.1. The installer's need X-Plane's ASK 21, and run
-# on a computer that has it.
+# XP-Soar's own tests, under the interpreter that flies (LuaJIT) and an ordinary Lua 5.1, and the installer for macOS and Linux on a
+# made-up X-Plane. The one for Windows needs X-Plane's ASK 21, and its tests run on a computer that has it.
 name: tests
 
 on:
@@ -10,10 +10,19 @@ permissions:
   contents: read
 
 jobs:
-  lua:
+  linux:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - run: sudo apt-get update && sudo apt-get install -y lua5.1 luajit
       - run: luajit tests/run.lua
       - run: lua5.1 tests/run.lua
+      - run: python3 installer/test_install.py
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install luajit
+      - run: luajit tests/run.lua
+      - run: /usr/bin/python3 installer/test_install.py

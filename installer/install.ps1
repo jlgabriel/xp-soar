@@ -7,7 +7,7 @@ With no arguments it opens a window. Made for Windows PowerShell 5.1, which ever
     install.ps1 -Do install -Copy DIR [-Instrument XPSoar7|XPSoar]     put it in, bring it up to date, or change it for the other
     install.ps1 -Do remove  -Copy DIR                       take it out; the glider is as it was before
 
-The same work as reference.py, step by step, and test_windows.py holds the two against each other, byte by byte. What it
+The same work as install.py, step by step, and test_windows.py holds the two against each other, byte by byte. What it
 changes: one more object and the name in ASK21.acf; the magnet of the tablet arm out of ASK21_cockpit.obj; xLua 2 in place of
 xLua 1; XP-Soar's folder among xLua's scripts. What was there before is kept in the copy's folder xp-soar-before. All is worked
 out before the first file is written; if writing fails, what was written is undone. X-Plane's own ASK 21 is only read.

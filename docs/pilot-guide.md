@@ -19,7 +19,7 @@ For XP-Soar 7, the 7 inch instrument, in X-Plane 12's own Schleicher ASK 21. The
 
 ## Install it
 
-You need Windows and X-Plane 12.4.4 or later. Nothing else has to be installed.
+You need Windows and X-Plane 12.4.4 or later. Nothing else has to be installed. On macOS and Linux nobody has flown it yet, and [the steps](mac-linux.md) are others.
 
 1. Download `XP-Soar-…-Windows.zip` from the [latest release](https://github.com/jlgabriel/xp-soar/releases/latest) and unpack the whole zip anywhere, for example on the desktop.
 2. Double-click **Install XP-Soar**. Windows may ask whether you trust it, because nobody has signed it. The program is the text file `files\install.ps1`, which you
