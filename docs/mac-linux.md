@@ -1,7 +1,7 @@
 # Installing on macOS and Linux
 
-**Nobody has flown XP-Soar on macOS or Linux yet.** The instrument is written for them too, and the xLua 2 in the zip has the files for both. What is known and what is
-not is [at the end](#what-has-been-tried). If you try it, [tell us how it went](https://github.com/jlgabriel/xp-soar/issues), also when it works.
+**One pilot has installed XP-Soar on Linux and reports that it seems to work fine. Nobody has told us of macOS yet.** The instrument is written for both, and the xLua 2
+in the zip has their files. What is known and what is not is [at the end](#what-has-been-tried). If you try it, [tell us how it went](https://github.com/jlgabriel/xp-soar/issues), also when it works.
 
 The window of *Install XP-Soar* is for Windows only. Here a small Python program does the same: it makes a copy of X-Plane's ASK 21 and puts the instrument in the copy.
 X-Plane's own ASK 21 is only read. It takes four steps, in the Terminal.
@@ -62,4 +62,5 @@ For anything else, open an [issue](https://github.com/jlgabriel/xp-soar/issues) 
 | What the installer writes | The same, byte by byte, as the one for Windows, on X-Plane's ASK 21 |
 | The installer on macOS and Linux | On GitHub's computers with each [change](https://github.com/jlgabriel/xp-soar/actions), on a made-up X-Plane folder |
 | The tasks, the final glide and the reading of the folder of tasks | The same way, on both |
-| In X-Plane on macOS or Linux | Not yet: neither the screen, nor the knobs, nor VR |
+| In X-Plane on Linux | By one pilot, on 27 December 2026: the installer worked, and the screen shows the map, the nearest airfield and the speed to fly. No word yet of the knobs, a task or VR |
+| In X-Plane on macOS | Not yet: neither the screen, nor the knobs, nor VR |

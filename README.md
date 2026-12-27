@@ -53,7 +53,7 @@ For X-Plane's own Schleicher ASK 21, X-Plane 12.4.4 or later. Nothing else has t
 2. Double-click *Install XP-Soar* and choose *Make a new copy with it*.
 3. Load *Schleicher ASK 21 XP-Soar* in X-Plane.
 
-**On macOS or Linux** the steps are [others](docs/mac-linux.md), in the Terminal. Nobody has flown it there yet: if you try, tell us how it went.
+**On macOS or Linux** the steps are [others](docs/mac-linux.md), in the Terminal. One pilot reports it working on Linux; nobody has tried macOS yet. If you try either, tell us how it went.
 
 X-Plane's own ASK 21 is never changed. Then follow the [pilot's manual](docs/pilot-guide.md): it goes from here to [your first task](docs/pilot-guide.md#your-first-task), and explains each
 page, figure and setting.
@@ -69,7 +69,8 @@ Version 0.9, the first public one ([what it has](CHANGELOG.md)).
 | The arrival height in a crosswind | The ASK 21 flown by script at the speed the instrument planned, 8 kt of wind from the side: the arrival height stayed within 2 m (−84, −83, −82 m) for 3.7 km |
 | Installed from the zip as a pilot would | With no other plugin for it, on the computer it was made on |
 | Checked outside X-Plane only | Height limits, areas, most kinds of damaged task files |
-| Not tried | A long final glide flown to its end in wind; another pilot's computer; X-Plane on macOS and Linux ([what is known](docs/mac-linux.md#what-has-been-tried)) |
+| Reported by a pilot | Installed on Linux, with the map, the nearest airfield and the speed to fly on the screen ([what is known](docs/mac-linux.md#what-has-been-tried)) |
+| Not tried | A long final glide flown to its end in wind; another pilot's computer with Windows; the knobs, a task and VR on Linux; X-Plane on macOS |
 
 Something wrong? Open an [issue](https://github.com/jlgabriel/xp-soar/issues) with X-Plane's `Log.txt`: it has the version and what the instrument did.
 

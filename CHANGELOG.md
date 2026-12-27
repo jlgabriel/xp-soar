@@ -4,7 +4,7 @@ What changes for a pilot in each version.
 
 ## After 0.9
 
-- **Steps to install it on [macOS and Linux](docs/mac-linux.md),** with an installer in Python. Nobody has flown it there yet.
+- **Steps to install it on [macOS and Linux](docs/mac-linux.md),** with an installer in Python. One pilot reports it working on Linux; nobody has tried macOS yet.
 
 ## 0.9
 
