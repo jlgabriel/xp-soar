@@ -1,11 +1,30 @@
 # XP-Soar
 
-A soaring computer for X-Plane 12, drawn in the 3D cockpit: moving map, vario, thermal track, tasks and final glide.
-It works on its own, whatever makes the lift: X-Plane or another program.
+An open-source soaring computer for X-Plane 12, in the 3D cockpit, for flying on a monitor and in VR.
+Moving map, thermal page, tasks, final glide, MacCready and speed to fly.
+
+**It works on its own:** no XP-Gliding, no XPPython3, nothing else to install. It does not mind what makes the lift, X-Plane's weather or another program.
 
 ![The 7 inch on the tablet arm of X-Plane's ASK 21](docs/images/ask21.jpg)
 
 **[Pilot's manual](docs/pilot-guide.md)** · [Your first task](docs/pilot-guide.md#your-first-task) · [Download](https://github.com/jlgabriel/xp-soar/releases/latest) · [What is new](CHANGELOG.md)
+
+## Made for VR too
+
+The instrument is a part of the cockpit, not a window over the view. In the headset you read it where it hangs, turn its knobs and touch its screen with your hand.
+A whole task has been flown that way, from the start to the landing.
+
+## Three tasks to begin with
+
+They come with it, ready to load from the cockpit:
+
+| Task | Where | Length |
+|---|---|---|
+| **Santiago** | Chile: from Tobalaba round two hills of the city, Manquehue and San Cristóbal | 29.5 km |
+| **Gap** | The French Alps: Gap Tallard, Serres and Sisteron | 69.9 km |
+| **Bitterwasser** | Namibia: Bitterwasser, Pokweni and Kiripotib | 138 km |
+
+The manual flies [the one at Santiago](docs/pilot-guide.md#your-first-task) with you, step by step.
 
 ## What it does
 
@@ -15,7 +34,7 @@ It works on its own, whatever makes the lift: X-Plane or another program.
 - **Thermal page**, by itself when you circle: the track coloured by climb, this climb and the last four.
 - **Vario, netto and speed to fly**, worked out in the instrument.
 - **The nearest airfields on the map**, in any country, from X-Plane's own list, and the points you add.
-- **Four knobs and a touch screen**, for the mouse or the hand in VR.
+- **Four knobs and a touch screen**, for the mouse or your hand in VR.
 
 ![Four of the six pages: the task, the final glide, a thermal and the route](docs/images/pages.jpg)
 

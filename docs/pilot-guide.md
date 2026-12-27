@@ -52,7 +52,10 @@ Dashes mean that a figure is not known. They are never a zero.
 | POINT | Looks at another point of the task; on the page of tasks, moves along the list |
 | MC | MacCready, up or down |
 
-With the mouse, click the right half of a knob to turn it clockwise and the left half to turn it back. The screen can be touched too:
+With the mouse, click the right half of a knob to turn it clockwise and the left half to turn it back. In VR, turn it with your hand. X-Plane's own tablet does not hang
+on the arm in this copy of the glider, so that it does not cover the instrument.
+
+The screen can be touched too, with the mouse or with your hand in VR:
 
 | Touch | What it does |
 |---|---|
