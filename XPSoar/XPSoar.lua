@@ -16,6 +16,7 @@ require("XPLMPlugin")
 require("XPLMProcessing")
 require("XPLMUtilities")
 
+local VERSION = "0.9" -- that of the file VERSION
 local DEVICE = "xpsoar_display_1" -- the name in 3D/XPSoar.obj
 local W, H = 480, 640
 local BOX_H = H / 4
@@ -918,7 +919,7 @@ function XPluginEnable()
     near_cloud = XPLMFindCommand("xp_gliding/airstart/near_cloud")
     if near_cloud then XPLMRegisterCommandHandler(near_cloud, was_placed, true, 0) end
     for _, c in pairs(commands) do XPLMRegisterCommandHandler(c.ref, c.handler, true, 0) end
-    log("enabled")
+    log("version " .. VERSION .. " enabled")
     return true
 end
 

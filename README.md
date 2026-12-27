@@ -5,6 +5,8 @@ It works on its own, whatever makes the lift: X-Plane or another program.
 
 ![The 7 inch on the tablet arm of X-Plane's ASK 21](docs/images/ask21.jpg)
 
+**[Pilot's manual](docs/pilot-guide.md)** · [Your first task](docs/pilot-guide.md#your-first-task) · [Download](https://github.com/jlgabriel/xp-soar/releases/latest) · [What is new](CHANGELOG.md)
+
 ## What it does
 
 - **Tasks** from SeeYou CUP files and PLN soaring tasks, with start, turn points, finish, height limits and times.
@@ -15,7 +17,9 @@ It works on its own, whatever makes the lift: X-Plane or another program.
 - **The nearest airfields on the map**, in any country, from X-Plane's own list, and the points you add.
 - **Four knobs and a touch screen**, for the mouse or the hand in VR.
 
-![Tasks; the route; looking at the finish; a thermal; finished; the finish seen from another glider](docs/images/pages.jpg)
+![Four of the six pages: the task, the final glide, a thermal and the route](docs/images/pages.jpg)
+
+*Four of the six pages, drawn outside X-Plane with the plain background. The map can also show X-Plane's ground, as in the cockpit above.*
 
 There are two instruments: the **7 inch**, which does all of this, and a smaller one (4.3, 5.4 or 6.5 inches) with the vario, the thermal, the map and the
 way to a known place, without tasks.
@@ -24,21 +28,27 @@ way to a known place, without tasks.
 
 For X-Plane's own Schleicher ASK 21, on Windows, X-Plane 12.4.4 or later. Nothing else has to be installed.
 
-1. Unpack the XP-Soar zip anywhere.
+1. Download `XP-Soar-…-Windows.zip` from the [latest release](https://github.com/jlgabriel/xp-soar/releases/latest) and unpack it anywhere.
 2. Double-click *Install XP-Soar* and choose *Make a new copy with it*.
 3. Load *Schleicher ASK 21 XP-Soar* in X-Plane.
 
-X-Plane's own ASK 21 is never changed. The [pilot's guide](docs/pilot-guide.md) explains the pages, the knobs and where the tasks go.
+X-Plane's own ASK 21 is never changed. Then follow the [pilot's manual](docs/pilot-guide.md): it goes from here to [your first task](docs/pilot-guide.md#your-first-task), and explains each
+page, figure and setting.
 
 ## State
 
+Version 0.9, the first public one ([what it has](CHANGELOG.md)).
+
 | | |
 |---|---|
-| X-Plane 12.4.4 on Windows, on the monitor | A whole task flown by script in the ASK 21, with no other plugin for it, in calm air |
-| The airfields on the map, at Santiago and in the French Alps | Seen in X-Plane, in both instruments |
-| Wind, height limits, damaged task files | Checked outside X-Plane only |
-| The instrument with its own tasks, flown by hand or in VR | Not yet |
-| macOS and Linux | Not tried; the installer is for Windows |
+| Flown by hand in VR | A whole task of 29.5 km in the ASK 21, from the start to the landing, in 8 kt of wind |
+| Flown by script in X-Plane 12.4.4, on the monitor | The same task, with its zones, the final glide, the thermal page, the airfields at Santiago and in the French Alps |
+| The arrival height in a crosswind | The ASK 21 flown by script at the speed the instrument planned, 8 kt of wind from the side: the arrival height stayed within 2 m (−84, −83, −82 m) for 3.7 km |
+| Installed from the zip as a pilot would | With no other plugin for it, on the computer it was made on |
+| Checked outside X-Plane only | Height limits, areas, most kinds of damaged task files |
+| Not tried | A long final glide flown to its end in wind; another pilot's computer; macOS and Linux, where the installer does not run |
+
+Something wrong? Open an [issue](https://github.com/jlgabriel/xp-soar/issues) with X-Plane's `Log.txt`: it has the version and what the instrument did.
 
 ## For developers
 

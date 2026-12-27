@@ -8,3 +8,11 @@ test("the vario, the netto and the speed to fly", function()
     assert(#seven > 5000)
     same(bytes_of("XPSoar/XPSoar.lua"):find(seven, 1, true) ~= nil, true, "air.lua's part word for word in XPSoar.lua")
 end)
+
+test("the version, which each instrument writes in Log.txt", function()
+    local version = bytes_of("VERSION"):match("^%s*(%S+)%s*$")
+    for _, path in ipairs({ "XPSoar/XPSoar.lua", "XPSoar7/XPSoar7.lua" }) do
+        same(bytes_of(path):match('\nlocal VERSION = "([^"]+)"'), version, path)
+    end
+    same(bytes_of("CHANGELOG.md"):match("\n## (%S+)"), version, "the first in CHANGELOG.md")
+end)
