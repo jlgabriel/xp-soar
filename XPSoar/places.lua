@@ -161,8 +161,12 @@ local function follow(lat, lon)
 end
 
 function P.follow(lat, lon) -- at each refresh, where the glider is
-    if finite(lat) and finite(lon) then follow(lat, lon) end
-    for _, p in ipairs(P.list) do p.m, p.deg = S.way(lat, lon, p.lat, p.lon) end -- of a reading that is no number, no number
+    if not (finite(lat) and finite(lon)) then -- then neither is the way: math.min and its like do not all pass that on
+        for _, p in ipairs(P.list) do p.m, p.deg = 0 / 0, 0 / 0 end
+        return
+    end
+    follow(lat, lon)
+    for _, p in ipairs(P.list) do p.m, p.deg = S.way(lat, lon, p.lat, p.lon) end
 end
 
 P.read()
