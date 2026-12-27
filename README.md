@@ -95,6 +95,11 @@ MacCready are read from the datarefs of B21's instruments, in gliders which have
 
 The task engine began as XP-Gliding's, in Python. Another set of tests, not in this repository, flies both side by side.
 
+## Who made it
+
+XP-Soar is the work of a team of three: one person and two AIs. I had the idea, made the decisions and flew it in VR. Claude (Anthropic) wrote the code, the tests and
+the manual. Astra (ChatGPT, OpenAI) helped to shape it and audited the code.
+
 ## Licence
 
 [MIT](LICENSE). xLua 2, which the zip includes, is Laminar Research's, also MIT ([licence](installer/LICENSE-xLua.txt)). No file of Laminar's gliders is given out here.
