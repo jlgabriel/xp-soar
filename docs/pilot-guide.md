@@ -2,6 +2,7 @@
 
 For XP-Soar 7, the 7 inch instrument, in X-Plane 12's own Schleicher ASK 21. The [smaller instrument](#the-smaller-instrument) is at the end.
 
+- [New to gliding?](#new-to-gliding)
 - [Install it](#install-it)
 - [The instrument](#the-instrument)
 - [Your first task](#your-first-task)
@@ -16,6 +17,30 @@ For XP-Soar 7, the 7 inch instrument, in X-Plane 12's own Schleicher ASK 21. The
 - [Update it, change it, take it out](#update-it-change-it-take-it-out)
 - [If something is wrong](#if-something-is-wrong)
 - [The smaller instrument](#the-smaller-instrument)
+
+## New to gliding?
+
+If you know what a vario and MacCready are, go on to [Install it](#install-it).
+
+A glider has no engine. In still air it is always coming down, slowly: the ASK 21 goes roughly 30 km for every 1000 m of height. To stay up, the pilot looks for air
+that rises faster than the glider sinks, such as a *thermal*, a column of warm air, and circles in it to climb. Then comes a straight glide to the next one. A whole
+flight is that, over and over: climb, glide, climb, glide.
+
+So a glider pilot keeps asking four questions, and the instrument helps with each:
+
+- **Is this air going up or down?** The *variometer*, or vario, shows how fast you climb or sink. It is the glider pilot's most important instrument. *Netto* takes away
+  the glider's own sink and leaves what the air is doing.
+- **Where is the best part of the climb?** When you circle, the [thermal page](#climbing) draws your track in colours: red is the best lift, blue is sink. Move your circle
+  towards the red.
+- **How fast should I fly?** Faster through sinking air, slower through rising air. FLY NOW gives you the speed. It depends on *MacCready*, the MC knob: the climb you
+  expect in the next thermal. The stronger it is, the faster it pays to fly.
+- **Can I get there from here?** This is the [final glide](#the-final-glide). ARRIVAL is the height you would have left over the point ahead. Green, you make it. Red, you
+  need another climb first. It does not see the hills on the way, so keep some height in hand.
+
+Pilots also fly *tasks*: a course through several points, against the clock. The map shows the way, and the instrument tells you when each point counts.
+
+**To try it,** get a tow in the ASK 21, release, and glide towards an airfield while you watch ARRIVAL on page 2. If you find rising air, circle in it and see the number
+grow. XP-Soar shows the lift but does not make it: that comes from X-Plane's weather, or from another program.
 
 ## Install it
 
