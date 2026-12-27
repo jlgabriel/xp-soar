@@ -237,7 +237,7 @@ local function prepare_task()
 end
 
 local far_verts, far_n = nil, 0
-local wind = { {}, {} }
+local WIND_LOW = FIGURES + 146 -- the top of the wind on the thermal's page
 
 local function prepare_map()
     scale = W / (view.width * 1000)
@@ -253,6 +253,7 @@ local function prepare_map()
     take(0, FIGURES, 130, FIGURES + 62)          -- the scale
     take(W - 150, FIGURES, W, FIGURES + 40)      -- the height over the ground
     take(0, STRIP - 84, 150, STRIP)              -- the wind, or the average
+    if view.near then take(0, FIGURES + 62, 150, WIND_LOW) end -- the wind under the average
     take(W - 90, STRIP - 84, W, STRIP)           -- north and the clock
     if view.message then take(0, STRIP - 124, W, STRIP - 84) end
     prepare_task()
@@ -278,14 +279,14 @@ local function draw_cross(x, y, r, c)
     line(x - r, y, x + r, y, 2, c) line(x, y - r, x, y + r, 2, c)
 end
 
-local function draw_wind() -- a small arrow the way the wind goes, and where it comes from
+local function draw_wind(top) -- a small arrow the way the wind goes, and where it comes from
     local calm = view.wind < 1
-    label(52, STRIP - 38, 28, calm and "calm" or string.format("%03d\194\176", math.floor(view.wind_from / 5 + 0.5) * 5 % 360), LEFT)
+    label(52, top - 38, 28, calm and "calm" or string.format("%03d\194\176", math.floor(view.wind_from / 5 + 0.5) * 5 % 360), LEFT)
     if calm then return end
-    label(52, STRIP - 70, 28, string.format("%.0f kt", view.wind), LEFT)
+    label(52, top - 70, 28, string.format("%.0f kt", view.wind), LEFT)
     local a = math.rad(view.wind_from + 180 - view.up)
     local s, c = math.sin(a), math.cos(a)
-    local x, y = 28, STRIP - 42
+    local x, y = 28, top - 42
     line(x - s * 18, y - c * 18, x + s * 10, y + c * 10, 9, color.back)
     line(x - s * 17, y - c * 17, x + s * 8, y + c * 8, 4, color.label)
     tri[1].x, tri[1].y = x + s * 20, y + c * 20 -- clockwise, as X-Plane fills only those
@@ -333,10 +334,11 @@ local function draw_map()
     label(W - 10, FIGURES + 10, 28, "AGL " .. view.agl_text .. " " .. view.unit_height, RIGHT)
     label(W - 10, STRIP - 38, 28, view.up ~= 0 and "TRK" or "N", RIGHT, color.label)
     label(W - 10, STRIP - 70, 28, view.clock, RIGHT)
-    if view.avg then -- the thermal's page: the average of 30 s in the wind's place; blue until it is whole
+    if view.avg then -- the thermal's page: the average of 30 s in the wind's place, and the wind over the scale; blue until it is whole
         label(12, STRIP - 38, 28, "AVG 30 s", LEFT, color.label)
         label(12, STRIP - 82, 48, view.avg, LEFT, view.avg_whole and color.text or color.label, font_num)
-    else draw_wind() end
+        draw_wind(WIND_LOW)
+    else draw_wind(STRIP) end
     if view.near then -- the colours, with the first and the last edge in m/s
         local x, y = W - 28, FIGURES + 52
         for i = 1, #track.EDGES + 1 do fill(x, y + (i - 1) * 20, x + 14, y + i * 20, shades[i][1]) end

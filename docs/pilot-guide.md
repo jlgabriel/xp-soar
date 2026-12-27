@@ -6,6 +6,9 @@ For XP-Soar 7, the 7 inch instrument. The [smaller one](#the-smaller-instrument)
 
 - **On top, the point you look at:** its name, how far it is, and how many degrees to turn left or right from your track over the ground.
 - **In the middle, the map,** with the task and your track. One line over it says what matters most: `START READY`, `1 TAKEN`, `CLIMB 120 m MORE BEFORE 2`.
+  That a point was taken is said for 8 s.
+- **Beside the map, the wind:** where it comes from, in degrees, and its speed in knots. The arrow points the way it blows. On the thermal page it is below, over
+  the scale, as the average climb of the last 30 s takes its place on top.
 - **Below, six figures,** which change with the page.
 
 Dashes mean that a figure is not known. They are never a zero.
