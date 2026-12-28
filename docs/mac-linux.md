@@ -1,6 +1,6 @@
 # Installing on macOS and Linux
 
-**One pilot has installed XP-Soar on Linux and reports that it seems to work fine. Nobody has told us of macOS yet.** The instrument is written for both, and the xLua 2
+**Pilots report XP-Soar working on both: one on Linux, and one on a Mac with Apple Silicon.** The instrument is written for both, and the xLua 2
 in the zip has their files. What is known and what is not is [at the end](#what-has-been-tried). If you try it, [tell us how it went](https://github.com/jlgabriel/xp-soar/issues), also when it works.
 
 The window of *Install XP-Soar* is for Windows only. Here a small Python program does the same: it makes a copy of X-Plane's ASK 21 and puts the instrument in the copy.
@@ -9,7 +9,7 @@ X-Plane's own ASK 21 is only read. It takes four steps, in the Terminal.
 ## What you need
 
 - X-Plane 12.4.4 or later, with its own Schleicher ASK 21.
-- On a Mac, macOS 15 (Sequoia) or later: xLua 2 is built for it, and on an older one it may not load. Apple Silicon and Intel both serve.
+- On a Mac, macOS 15 (Sequoia) or later: xLua 2 is built for it, and on an older one it may not load. The files are for Apple Silicon and Intel; nobody has told us of an Intel one yet.
 - On Linux, one with glibc 2.34 or later, as Ubuntu 22.04 has: xLua 2 asks for it.
 - Python 3.9 or later. Write `python3 --version` in the Terminal to see yours. Most Linux systems have it. If a Mac offers to install the *command line developer
   tools*, accept: they are Apple's, and Python comes with them.
@@ -64,4 +64,4 @@ For anything else, open an [issue](https://github.com/jlgabriel/xp-soar/issues) 
 | The installer on macOS and Linux | On GitHub's computers with each [change](https://github.com/jlgabriel/xp-soar/actions), on a made-up X-Plane folder |
 | The tasks, the final glide and the reading of the folder of tasks | The same way, on both |
 | In X-Plane on Linux | By one pilot, on 27 December 2026: the installer worked, and the screen shows the map, the nearest airfield and the speed to fly. No word yet of the knobs, a task or VR |
-| In X-Plane on macOS | Not yet: neither the screen, nor the knobs, nor VR |
+| In X-Plane on macOS | By one pilot, in December 2026, on a Mac with Apple Silicon: it installed without trouble, and the pilot was flying with it. No word yet of the knobs, a task or VR, nor of a Mac with Intel |

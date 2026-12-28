@@ -44,7 +44,7 @@ grow. XP-Soar shows the lift but does not make it: that comes from X-Plane's wea
 
 ## Install it
 
-You need Windows and X-Plane 12.4.4 or later. Nothing else has to be installed. On macOS and Linux [the steps](mac-linux.md) are others: one pilot reports it working on Linux, and nobody has tried macOS yet.
+You need Windows and X-Plane 12.4.4 or later. Nothing else has to be installed. On macOS and Linux [the steps](mac-linux.md) are others: pilots report it working on Linux and on a Mac with Apple Silicon.
 
 1. Download `XP-Soar-…-Windows.zip` from the [latest release](https://github.com/jlgabriel/xp-soar/releases/latest) and unpack the whole zip anywhere, for example on the desktop.
 2. Double-click **Install XP-Soar**. Windows may ask whether you trust it, because nobody has signed it. The program is the text file `files\install.ps1`, which you
