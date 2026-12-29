@@ -5,6 +5,7 @@ What changes for a pilot in each version.
 ## After 0.9
 
 - **Steps to install it on [macOS and Linux](docs/mac-linux.md),** with an installer in Python. Pilots report it working on Linux and on a Mac with Apple Silicon.
+- **[Installing by hand](docs/by-hand.md):** the folders and the lines that change, for those who would rather not run an installer.
 
 ## 0.9
 

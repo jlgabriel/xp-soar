@@ -5,6 +5,7 @@ in the zip has their files. What is known and what is not is [at the end](#what-
 
 The window of *Install XP-Soar* is for Windows only. Here a small Python program does the same: it makes a copy of X-Plane's ASK 21 and puts the instrument in the copy.
 X-Plane's own ASK 21 is only read. It takes four steps, in the Terminal.
+If you would rather not run it, it can be [done by hand](by-hand.md).
 
 ## What you need
 

@@ -55,6 +55,8 @@ For X-Plane's own Schleicher ASK 21, X-Plane 12.4.4 or later. Nothing else has t
 
 **On macOS or Linux** the steps are [others](docs/mac-linux.md), in the Terminal. Pilots report it working on both: one on Linux, one on a Mac with Apple Silicon. If you try either, tell us how it went.
 
+**Without running anything:** the folders, and the lines that change, are in [Installing by hand](docs/by-hand.md).
+
 X-Plane's own ASK 21 is never changed. Then follow the [pilot's manual](docs/pilot-guide.md): it goes from here to [your first task](docs/pilot-guide.md#your-first-task), and explains each
 page, figure and setting.
 

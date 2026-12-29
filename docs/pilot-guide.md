@@ -56,6 +56,8 @@ You need Windows and X-Plane 12.4.4 or later. Nothing else has to be installed. 
 X-Plane's own ASK 21 stays as it is. The copy is called **Schleicher ASK 21 XP-Soar**: choose it for your flight as any other aircraft. If X-Plane was open and the
 copy is not among the aircraft, start X-Plane again.
 
+If you would rather not run an installer, it can be [done by hand](by-hand.md).
+
 ## The instrument
 
 ![The 7 inch on the ASK 21's tablet arm](images/instrument.jpg)
