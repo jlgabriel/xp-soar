@@ -1,6 +1,6 @@
 # Installing on macOS and Linux
 
-**Pilots report XP-Soar working on both: one on Linux, and one on a Mac with Apple Silicon.** The instrument is written for both, and the xLua 2
+**Pilots report XP-Soar working on both: two on Linux, and one on a Mac with Apple Silicon.** The instrument is written for both, and the xLua 2
 in the zip has their files. What is known and what is not is [at the end](#what-has-been-tried). If you try it, [tell us how it went](https://github.com/jlgabriel/xp-soar/issues), also when it works.
 
 The window of *Install XP-Soar* is for Windows only. Here a small Python program does the same: it makes a copy of X-Plane's ASK 21 and puts the instrument in the copy.
@@ -64,5 +64,5 @@ For anything else, open an [issue](https://github.com/jlgabriel/xp-soar/issues) 
 | What the installer writes | The same, byte by byte, as the one for Windows, on X-Plane's ASK 21 |
 | The installer on macOS and Linux | On GitHub's computers with each [change](https://github.com/jlgabriel/xp-soar/actions), on a made-up X-Plane folder |
 | The tasks, the final glide and the reading of the folder of tasks | The same way, on both |
-| In X-Plane on Linux | By one pilot, on 27 December 2026: the installer worked, and the screen shows the map, the nearest airfield and the speed to fly. No word yet of the knobs, a task or VR |
+| In X-Plane on Linux | By two pilots, in December 2026. One: the installer worked, and the screen shows the map, the nearest airfield and the speed to fly. The other, on Debian 13: it works, also in an ASG29, and the screen shows the thermal page with the example task of Bitterwasser. No word yet of the knobs or VR |
 | In X-Plane on macOS | By one pilot, in December 2026, on a Mac with Apple Silicon: it installed without trouble, and the pilot was flying with it. No word yet of the knobs, a task or VR, nor of a Mac with Intel |

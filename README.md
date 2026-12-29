@@ -53,7 +53,7 @@ For X-Plane's own Schleicher ASK 21, X-Plane 12.4.4 or later. Nothing else has t
 2. Double-click *Install XP-Soar* and choose *Make a new copy with it*.
 3. Load *Schleicher ASK 21 XP-Soar* in X-Plane.
 
-**On macOS or Linux** the steps are [others](docs/mac-linux.md), in the Terminal. Pilots report it working on both: one on Linux, one on a Mac with Apple Silicon. If you try either, tell us how it went.
+**On macOS or Linux** the steps are [others](docs/mac-linux.md), in the Terminal. Pilots report it working on both: two on Linux, one on a Mac with Apple Silicon. If you try either, tell us how it went.
 
 **Without running anything:** the folders, and the lines that change, are in [Installing by hand](docs/by-hand.md).
 
@@ -71,9 +71,10 @@ Version 0.9, the first public one ([what it has](CHANGELOG.md)).
 | The arrival height in a crosswind | The ASK 21 flown by script at the speed the instrument planned, 8 kt of wind from the side: the arrival height stayed within 2 m (−84, −83, −82 m) for 3.7 km |
 | Installed from the zip as a pilot would | With no other plugin for it, on the computer it was made on |
 | Checked outside X-Plane only | Height limits, areas, most kinds of damaged task files |
-| Reported by a pilot | Installed on Linux, with the map, the nearest airfield and the speed to fly on the screen ([what is known](docs/mac-linux.md#what-has-been-tried)) |
+| Reported by two pilots | Working on Linux, one of them on Debian 13 with a task on the screen ([what is known](docs/mac-linux.md#what-has-been-tried)) |
 | Reported by another pilot | Installed and flown on a Mac with Apple Silicon, with no trouble |
-| Not tried | A long final glide flown to its end in wind; another pilot's computer with Windows; a Mac with Intel. Of the knobs, a task and VR on macOS and Linux there is no word yet |
+| Put in another glider by a pilot | In an ASG29, on Debian 13. Which polar it has there is not known |
+| Not tried | A long final glide flown to its end in wind; another pilot's computer with Windows; a Mac with Intel. Of the knobs and VR on macOS and Linux, and of a task on macOS, there is no word yet |
 
 Something wrong? Open an [issue](https://github.com/jlgabriel/xp-soar/issues) with X-Plane's `Log.txt`: it has the version and what the instrument did.
 
