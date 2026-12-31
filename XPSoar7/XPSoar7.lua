@@ -2,9 +2,10 @@
 -- XP-Soar 7: the 7 inch XP-Soar, for flying a task. The map is always there; under it six figures that PAGE
 -- changes: task, final glide, thermal, air. Two more pages are lists: the route and the tasks to load.
 --
--- The task, its progress and the final glide: XP-Soar's own (own_tasks = 1: nav.lua), or XP-Gliding's, with no window of
--- its own open (own_tasks = 0: link.lua). Both give the same names, so the rest does not ask which; `link` is either. With 0 and
--- no XP-Gliding the map, the thermal's track, the vario and the way to a known point go on.
+-- The task, its progress and the final glide: XP-Soar's own (nav.lua), or XP-Gliding's, with no window of its own open
+-- (link.lua). Both give the same names, so the rest seldom asks which (`link.theirs`); `link` is the one in use. With own_tasks = 1
+-- that is its own until the pilot chooses a task in XP-Gliding (both.lua); with 2 always its own, with 0 always XP-Gliding's: then,
+-- and with no XP-Gliding, the map, the thermal's track, the vario and the way to a known point go on.
 --
 -- The flight loop reads the simulator and prepares what is shown; the drawing only shows it. What is missing, not a
 -- number, or no longer read shows dashes, never an old figure.
@@ -137,12 +138,13 @@ end
 local function choose_page(p) back = nil show_page(p) end -- the pilot's choice stays
 
 -----------------------------------------------------------------------------
--- MacCready: one for the pilot. The one shown is given to XP-Gliding, which predicts with it; with our own vario a
--- change made in XP-Gliding comes here too, and at first its saved setting does.
+-- MacCready: one for the pilot, and the cockpit's comes first. The one shown is given to XP-Gliding, which predicts with it: that
+-- of the aircraft's own knob always; with our own vario when the link is made, and later a change made in XP-Gliding comes here
+-- too. Only an instrument that has no other task but XP-Gliding's, and so keeps no MacCready, begins with the one kept there.
 -----------------------------------------------------------------------------
 
 local MC_SETTLE_S = 1 -- after a change of ours, XP-Gliding's readings may still be from before it
-local mc_sent, mc_known
+local mc_sent, mc_known, mc_ours -- when the last was sent; is the link's one known; is the one shown the pilot's
 
 local function give_mc(mc)
     local dr = find("xp_gliding/maccready_ms")
@@ -150,13 +152,14 @@ local function give_mc(mc)
 end
 
 local function follow_mc()
-    if config.own_tasks ~= 0 then return end -- nav.lua takes the one shown; XP-Gliding keeps its own
-    local theirs = link.st and link.st.mc_ms
+    local theirs = link.theirs and link.st and link.st.mc_ms -- nav.lua takes the one shown, and XP-Gliding keeps its own
     if not theirs then mc_known = nil return end
     local settled = not mc_sent or XPLMGetElapsedTime() - mc_sent > MC_SETTLE_S
     if config.own_vario ~= 0 then
-        if (not mc_known or settled) and math.abs(theirs - air.own.mc) > 0.005 then air.set(theirs) end
-        mc_known = true
+        local differ = math.abs(theirs - air.own.mc) > 0.005
+        if not mc_known and (mc_ours or config.own_tasks ~= 0) then if differ then give_mc(air.own.mc) end
+        elseif differ and (not mc_known or settled) then air.set(theirs) end
+        mc_known, mc_ours = true, true
     elseif settled then
         local mc = vario("mc")
         if mc and math.abs(math.min(mc, air.MAX) - theirs) > 0.005 then give_mc(math.min(mc, air.MAX)) end
@@ -166,7 +169,8 @@ end
 local function turn_mc(step)
     if config.own_vario == 0 then return end -- the aircraft's own knob sets it
     air.change(step)
-    if link.on and config.own_tasks == 0 then give_mc(air.own.mc) end
+    mc_ours = true
+    if link.on and link.theirs then give_mc(air.own.mc) end
 end
 
 -----------------------------------------------------------------------------
@@ -175,7 +179,7 @@ end
 
 local polar_sent
 local function give_polar()
-    if not (config.own_tasks == 0 and link.st and link.st.has_polar == 0 and config.own_vario ~= 0 and config.polar_mass_kg > 0) then return end
+    if not (link.theirs and link.st and link.st.has_polar == 0 and config.own_vario ~= 0 and config.polar_mass_kg > 0) then return end
     local now = XPLMGetElapsedTime()
     if polar_sent and now - polar_sent < 5 then return end
     polar_sent = now
@@ -200,8 +204,8 @@ local function way(lat1, lon1, lat2, lon2)
 end
 
 -----------------------------------------------------------------------------
--- Figures: numbers to text in the pilot's units, XP-Gliding's when it is there. Distances in km or nautical miles, the
--- wind always in knots, as X-Plane's weather gives it.
+-- Figures: numbers to text in the pilot's units; with own_tasks = 0 they are XP-Gliding's when it is there.
+-- Distances in km or nautical miles, the wind always in knots, as X-Plane's weather gives it.
 -----------------------------------------------------------------------------
 
 local NONE = "---"
@@ -209,7 +213,7 @@ local U = {}
 local function choose_units()
     local st = link.st
     local aviation, knots = config.aviation_units ~= 0, config.speed_in_knots
-    if st and st.units then aviation, knots = st.units == "aviation", st.speed_units == "kt" and 1 or 0 end
+    if st and st.units and config.own_tasks == 0 then aviation, knots = st.units == "aviation", st.speed_units == "kt" and 1 or 0 end
     if knots < 0 then knots = aviation and 1 or 0 end
     U.climb, U.per_climb = aviation and "kt" or "m/s", aviation and 1 / 0.514444 or 1
     U.height, U.per_height, U.step = aviation and "ft" or "m", aviation and 1 / 0.3048 or 1, aviation and 10 or 1
@@ -311,7 +315,7 @@ local FIGURES = {
         box(1, "THIS CLIMB", U.climb, F.climb(st.thm_ms), not now and "past")
         box(2, "LAST 4", U.climb, F.climb(st.thm4_ms))
         box(3, "GAINED", U.height, F.height(st.thm_gain_m, true), not now and "past")
-        if link.st and (st.target_index or config.own_tasks == 0) then box(4, "HEIGHT OVER", U.height, F.height(st.target_dh_m, true), nil, st.target_label)
+        if link.st and (st.target_index or link.theirs) then box(4, "HEIGHT OVER", U.height, F.height(st.target_dh_m, true), nil, st.target_label)
         else box(4, "HEIGHT", U.height, F.height(view.msl), nil, "MSL") end
         box(5, "VARIO", U.climb, F.climb(vario("te")), nil, config.gust_compensation ~= 0 and config.own_vario ~= 0 and "TE GC" or "TE")
         arrival_box(6, st)
@@ -331,10 +335,24 @@ local FIGURES = {
 -- What there is to say about the task: one line over the map, the most pressing first
 -----------------------------------------------------------------------------
 
-local function say(text, colour) view.message, view.message_colour = text, colour end
+local function say(text, colour, tail) view.message, view.message_colour, view.message_tail = text, colour, tail end -- the tail is never cut
 
+local LOST_AFTER_S = 1 -- XP-Gliding rests a moment too after X-Plane loads something: that is not worth a word
+local NOTICE_S = 6
+local notice -- { task, till }: one that came from XP-Gliding a moment ago
 local function choose_message(st)
     say(nil)
+    view.on_lists = false -- is it one for the pages of lists too, which have no band?
+    if link.lost then
+        if view.now - link.lost.at >= LOST_AFTER_S then say(link.other and "LINK LOST: OTHER XP-GLIDING" or "LINK LOST: NO NEWS OF THE TASK", "bad") end
+        return
+    end
+    if link.offer then
+        local again = view.armed and view.armed.what == "strip"
+        if again then say("TOUCH AGAIN: LEAVE YOUR TASK", "bad") else say("TOUCH TOP TO FLY " .. link.offer.task.name, "note") end
+        view.on_lists = true
+        return
+    end
     if not (st and st.nav_index) then return end
     local p = link.task and link.task.points[st.nav_index]
     local following = st.target_index == st.nav_index
@@ -346,6 +364,12 @@ local function choose_message(st)
     if st.nav_finished == 1 then say("FINISHED", "good") return end
     local flown = link.task and link.task.points[st.taken] -- by flying, a moment ago; its name last, where a long one is cut
     if flown then say(flown.label .. " TAKEN, " .. flown.name, "good") return end
+    if notice and (notice.task ~= link.task or view.now > notice.till) then notice = nil end
+    if notice then
+        say("TASK " .. notice.task.name, "note", string.format(", %s %s", F.far(notice.task.total), U.far))
+        view.on_lists = page == TASKS and not (link.tasks and link.tasks.note) -- the route has its name
+        return
+    end
     local climb = matters(st.target_needs_m)
     -- too low, on the way to it: what the glide needs says more, where it is known
     if st.nav_height and p and not (climb and st.nav_height == "low" and st.nav_in_zone ~= 1) then
@@ -357,7 +381,8 @@ local function choose_message(st)
         end
     end
     if following and st.nav_started ~= 1 then
-        if st.nav_armed == 1 then say("START READY", "good") else say("GO BEHIND THE START", "warn") end
+        if st.nav_waits == 1 then say("START COUNTS AFTER RELEASE", "warn") -- an adventure's, on the tow
+        elseif st.nav_armed == 1 then say("START READY", "good") else say("GO BEHIND THE START", "warn") end
         return
     end
     if climb then
@@ -383,8 +408,15 @@ local function no_link(long) -- why there is nothing of XP-Gliding's
 end
 
 local function prepare_strip(st)
-    view.look, view.tag, view.about = false, nil, nil
-    if st and st.target_index then
+    view.look, view.tag, view.about, view.about_bad = false, nil, nil, false
+    local lost = link.lost
+    if lost then -- still to where the pilot was going, from here; straight there, as the way to it is not counted any more
+        local i = lost.st.target_index
+        local p = i < 0 and lost.task.takeoff or lost.task.points[i]
+        local m, deg = way(view.lat, view.lon, p.lat, p.lon)
+        view.name, view.tag, view.far_text, view.course = p.name, p.label or "T", F.far(m), m >= 50 and deg or nil
+        view.about, view.about_bad = "LINK LOST", true
+    elseif st and st.target_index then
         view.name, view.tag = st.target_name, st.target_label
         view.far_text = F.far(st.target_dist_m)
         view.course = st.target_bearing_deg
@@ -428,14 +460,15 @@ local function limits_text(p)
 end
 
 local function prepare_route(st)
-    local task = link.task
+    local task, lost = link.task, link.lost
     view.buttons = { "BACK 1", "FOLLOW", "SKIP 1" }
+    if lost then st, task, view.buttons = lost.st, lost.task, { "", "", "" } end
     if not (st and st.target_index and task and task.last) then
         view.title, view.note, view.shown_rows = "No task", link.on and "Choose one on the next page" or no_link(true), 0
         return
     end
     view.title = task.name
-    view.note = task.remarks[1] or string.format("%s %s, %s", F.far(task.total), U.far, task.file)
+    view.note = lost and "LINK LOST: the task as it last was" or task.remarks[1] or string.format("%s %s, %s", F.far(task.total), U.far, task.file)
     local first_index = task.takeoff and -1 or 0
     local n = task.last - first_index + 1
     local from = window_of(n, st.target_index - first_index + 1)
@@ -444,7 +477,7 @@ local function prepare_route(st)
         local index = first_index + from + i - 2
         local chosen = index == st.target_index
         if index < 0 then
-            row(i, "T", task.takeoff.name, "takeoff, not timed", "label", chosen)
+            row(i, "T", task.takeoff.name, "takeoff, not timed", lost and "past" or "label", chosen)
         else
             local p = task.points[index]
             local done = index < st.nav_index or st.nav_finished == 1
@@ -452,7 +485,8 @@ local function prepare_route(st)
             if index > 0 then parts[#parts + 1] = F.far(p.leg) .. " " .. U.far end
             parts[#parts + 1] = p.zone
             parts[#parts + 1] = limits_text(p)
-            row(i, p.label, p.name, table.concat(parts, ", "), done and "past" or index == st.nav_index and "active" or "text", chosen)
+            row(i, p.label, p.name, table.concat(parts, ", "),
+                done and "past" or index == st.nav_index and (lost and "warn" or "active") or lost and "past" or "text", chosen)
         end
     end
 end
@@ -481,6 +515,11 @@ local function prepare_tasks()
     local list = link.tasks
     view.buttons = { "UNLOAD", "REFRESH", "LOAD" }
     view.title = "Tasks"
+    if link.lost then
+        view.buttons = { "LET GO", "", "" }
+        view.note, view.shown_rows, view.cursor = "LINK LOST: wait, or LET GO of it", 0, nil
+        return
+    end
     if not (list and list.rev ~= 0) then
         view.note, view.shown_rows, view.cursor = link.on and "Reading the folder" or no_link(true), 0, nil
         return
@@ -491,7 +530,7 @@ local function prepare_tasks()
     view.cursor = view.cursor and all > 0 and clamp(view.cursor, 1, all) or nil
     local _, unread, id = row_of(list, view.cursor or 0)
     view.chosen_id = id
-    view.note = list.note or n .. (n == 1 and " task" or " tasks") .. (#list.bad > 0 and ", " .. #list.bad .. (config.own_tasks ~= 0 and " not read" or " files without") or "")
+    view.note = list.note or n .. (n == 1 and " task" or " tasks") .. (#list.bad > 0 and ", " .. #list.bad .. (link.theirs and " files without" or " not read") or "")
     if unread then view.note, view.buttons[3] = unread.why, "" end -- the reason, with more room than in its row; nothing to load
     local from = window_of(all, view.cursor or 1)
     view.shown_rows = math.min(ROWS, all)
@@ -514,6 +553,8 @@ end
 
 local CONFIRM_S = 4
 local function standing(what) -- what the corner's button would act on, as a text; nil: nothing
+    if what == "strip" then return link.offer and "offer " .. link.offer.rev end
+    if link.lost then return page == TASKS and what == "left" and "let go" or nil end
     local st = link.on and link.st
     if not st then return nil end
     local task = table.concat({ page, what, tostring(st.flight), tostring(st.task_rev) }, " ")
@@ -552,11 +593,24 @@ local function ask_list() -- on the page of tasks, until the list comes: the pag
     end
 end
 
+local LOADING_S = 15 -- not come by then: it was refused, and the next one is not that one
 local loading -- a task asked for: its route is shown when it comes
 
+local source, announced -- which of the two is in use; and the task last told of
 local function follow_task()
     local rev = link.task and link.task.rev
-    if loading and loading.run ~= link.run then loading = nil end
+    if source ~= (link.theirs or false) then -- the other's list is another: the mark on it is of nothing here
+        if source ~= nil then view.cursor, view.chosen_id, view.list_rev, view.armed, view.slipped, loading = nil, nil, nil, nil, view.now, nil end
+        announced = source ~= nil and "" or announced
+        source = link.theirs or false
+    end
+    local this = rev and link.task.last and tostring(link.run) .. " " .. rev
+    if this and this ~= announced then
+        -- one loaded on this screen shows its route instead
+        if not (loading and loading.run == link.run) and (link.theirs or announced == "") then notice = { task = link.task, till = view.now + NOTICE_S } end
+        announced = this
+    end
+    if loading and (loading.run ~= link.run or view.now - loading.at > LOADING_S) then loading = nil end
     if rev and loading and rev ~= loading.rev then
         loading = nil
         if link.task.last and page == TASKS then show_page(ROUTE) end
@@ -574,8 +628,8 @@ local function log_sample()
             text[i + 1] = string.format("%s%s %s, %s", r.chosen and "> " or "", r.tag or "", r.title or "", r.about or "")
         end
     end
-    log(string.format("page %d | %s%s %s %s%s | %s | %s", page, view.look and "LOOK " or "", view.name or "", view.far_text or "",
-        view.turn_text or "", view.turn_way or "", table.concat(text, " | "), view.message or ""))
+    log(string.format("page %d | %s%s %s %s%s | %s | %s%s", page, view.look and "LOOK " or "", view.name or "", view.far_text or "",
+        view.turn_text or "", view.turn_way or "", table.concat(text, " | "), view.message or "", view.message_tail or ""))
 end
 
 local function shows_now() return view.t and XPLMGetElapsedTime() - view.t < STALE_S end -- else the screen has dashes
@@ -636,11 +690,22 @@ local function tick()
         view.task, view.nav_index, view.target_index = link.task, st.nav_index, st.target_index
         view.finished, view.armed_start, view.started = st.nav_finished == 1, st.nav_armed == 1, st.nav_started == 1
     end
+    local lost = link.lost
+    view.old = lost ~= nil -- the route is as it last was
+    if lost then
+        view.task, view.nav_index, view.target_index = lost.task, lost.st.nav_index, lost.st.target_index
+        view.finished, view.armed_start, view.started = lost.st.nav_finished == 1, false, lost.st.nav_started == 1
+    end
     prepare_strip(st)
     choose_message(st)
     if view.armed and not still_armed(view.armed.what) then view.armed = nil end
     if page == ROUTE then prepare_route(st)
     elseif page == TASKS then prepare_tasks()
+    end
+    view.note_colour = nil
+    if page > FIGURE_PAGES then
+        if view.message and view.on_lists then view.note, view.note_colour = view.message .. (view.message_tail or ""), view.message_colour end
+        if link.lost then view.note_colour = "bad" end
     else FIGURES[page](st or NOTHING) end
     view.avg = near_view() and config.own_vario ~= 0 and F.climb(air.own.avg) or nil
     view.avg_whole = air.own.avg_whole
@@ -665,6 +730,7 @@ local function turn_point(step) -- POINT: what is looked at, never the task's pr
         if n > 0 then view.cursor = clamp((view.cursor or 0) + step, 1, n) end
         view.armed = nil
     elseif with_task() then link.ask("target", step > 0 and "+1" or "-1")
+    elseif link.lost then return -- nobody to look for it
     else places.choose(step) end
 end
 
@@ -689,7 +755,7 @@ local function load_chosen(confirmed)
     local tasks = link.tasks
     if not chosen_task() then return end
     if view.slipped and XPLMGetElapsedTime() - view.slipped < SETTLE_S then return end
-    loading = { run = link.run, rev = link.task and link.task.rev }
+    loading = { run = link.run, at = XPLMGetElapsedTime(), rev = link.task and link.task.rev }
     link.ask("load", tostring(view.cursor), tostring(tasks.rev), confirmed and tostring(link.st.task_rev) or nil)
 end
 
@@ -708,12 +774,12 @@ end
 local function touch_figures() choose_page(page % FIGURE_PAGES + 1) end
 
 local TOUCH = {}
-function TOUCH.strip() follow_again() end
+function TOUCH.strip() if link.offer then twice("strip", link.accept) else follow_again() end end
 function TOUCH.map() if page <= FIGURE_PAGES then config.map = config.map == 0 and 1 or 0 end end
 function TOUCH.figures() if page <= FIGURE_PAGES then touch_figures() end end
 function TOUCH.left()
     if page == ROUTE then twice("left", function() step_from_here(-1) end)
-    elseif page == TASKS then if link.task and link.task.last then twice("left", function() link.ask("clear", tostring(link.st.task_rev)) end) end
+    elseif page == TASKS then if link.lost then twice("left", link.let_go) elseif link.task and link.task.last then twice("left", function() link.ask("clear", tostring(link.st.task_rev)) end) end
     else touch_figures() end
 end
 function TOUCH.middle()
@@ -809,14 +875,17 @@ function XPluginStart()
     air = load_part("air", config, sim, log, metres, reach)
     air.set(config.mc)
     if config.own_vario ~= 0 or config.own_tasks ~= 0 and polar_line ~= "" then air.read_polar(polar_line) end
-    if config.own_tasks ~= 0 then
+    local theirs = config.own_tasks ~= 2 and load_part("link", find, XPLMGetElapsedTime, log)
+    if config.own_tasks == 0 then link = theirs
+    else
         link = load_part("nav", { config = config, sim = sim, log = log, air = air, load_part = load_part, root = XPLMGetSystemPath(),
             clock = XPLMGetElapsedTime, circling = function() return turn.way end, mc = function() return vario("mc") end,
             polar = function()
                 local p = air.polar()
                 return p and { cubic = p.cubic, slow = p.slow, fast = p.fast, mass = config.polar_mass_kg }
             end })
-    else link = load_part("link", find, XPLMGetElapsedTime, log) end
+        if theirs then link = load_part("both", link, theirs, XPLMGetElapsedTime, log) end
+    end
     track = load_part("track", config, sim, metres, reach, function() return vario("te") end)
     screen = load_part("screen", { config = config, sim = sim, view = view, track = track, link = link, boxes = boxes, rows = rows,
         DEVICE = DEVICE, STALE_S = STALE_S, log = log, height = F.height,

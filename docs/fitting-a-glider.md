@@ -112,9 +112,10 @@ folder, so an update of your aircraft does not touch them. All gliders share it.
 | `places.lua` | Airfields and the pilot's points | Readings, its list of airports |
 | `track.lua`, `screen.lua` | The track, and all the drawing | Yes |
 | `XPSoar7.lua` | Pages, knobs, commands, start and stop | Yes |
-| `link.lua` | XP-Gliding's task, only with `own_tasks = 0` | Yes |
+| `link.lua` | XP-Gliding's task, when it is there | Yes |
+| `both.lua` | Which of the two is followed: the instrument's own, or the one chosen in XP-Gliding | No |
 
-The [tests](../tests) run the first four, `nav.lua` and `places.lua` with an ordinary interpreter:
+The [tests](../tests) run the first four, `nav.lua`, `places.lua`, `link.lua` and `both.lua` with an ordinary interpreter:
 
     luajit tests/run.lua
 

@@ -2,15 +2,18 @@
 -- xp_gliding/nav/link.py says what each text holds). A reading not known has no entry here: nil, never 0.
 --
 -- What was read is kept only while XP-Gliding goes on: its count, xp_gliding/link/seq, must change at least
--- every STALE_S seconds. With the plugin gone, off, or stopped by an error the readings go too.
+-- every STALE_S seconds. With the plugin gone, off, or stopped by an error the readings go too; the task being followed
+-- then stays in `lost`, as it was, for the pilot to see where they were going, until XP-Gliding is back or the pilot lets go.
 
 return function(find, clock, log)
 
 local VERSION, STALE_S, CHUNK = 3, 2, 4096 -- the version of the link this file is written for
-local L = {}            -- on: XP-Gliding is there; st: its readings; task, tasks: nil without one; other: it is there, but its
-                        -- link is of another version, and is not used
+local L = { theirs = true } -- on: XP-Gliding is there; st: its readings; task, tasks: nil without one; other: it is there, but its
+                        -- link is of another version, and is not used; lost: { st, task, at } of the last readings with a task
 local bytes = {}        -- used again for every read
-local seq, seq_at
+local seq
+local quiet, looked = 0, nil -- seconds without a new count, and when it was last looked at
+local HITCH_S = 0.5     -- the most a look adds to them: while X-Plane loads something XP-Gliding rests too
 
 local function read_text(name)
     local dr = find("xp_gliding/link/" .. name)
@@ -95,7 +98,19 @@ function L.parse_tasks(text)
     return list
 end
 
-local function forget() L.on, L.st, L.task, L.tasks = false, nil, nil, nil end
+local function forget()
+    if L.st and L.st.nav_index and L.task and L.task.last then L.lost = { st = L.st, task = L.task, at = clock() } end
+    L.on, L.st, L.task, L.tasks = false, nil, nil, nil
+end
+
+function L.let_go() L.lost = nil end
+function L.moved(same) if not same then L.lost = nil end end -- another flight: it was not going there
+function L.quit() if L.on or L.lost or seq then forget() L.lost, seq = nil, nil end end -- not asked any more
+
+function L.chosen() -- the number of the task the pilot chose in XP-Gliding since it started; 0: none
+    local dr, version = find("xp_gliding/link/chosen"), find("xp_gliding/link/version")
+    return dr and version and XPLMGetDatai(version) == VERSION and XPLMGetDatai(dr) or 0
+end
 
 function L.follow()
     local ask, count, version = find("xp_gliding/link/ask"), find("xp_gliding/link/seq"), find("xp_gliding/link/version")
@@ -103,16 +118,17 @@ function L.follow()
     if not (ask and count and version) or L.other then forget() seq = nil return end
     XPLMSetDatai(ask, 1)
     local n, now = XPLMGetDatai(count), clock()
+    quiet, looked = quiet + math.min(now - (looked or now), HITCH_S), now
     if n == seq then
-        if now - seq_at > STALE_S then forget() end
+        if quiet > STALE_S then forget() end
         return
     end
-    seq, seq_at = n, now
+    seq, quiet = n, 0
     local st = read_state()
     if not st then forget() return end
     -- XP-Gliding started again counts its revisions from the first: what was kept is another run's, whatever its number
     if L.run ~= st.run then L.run, L.task, L.tasks = st.run, nil, nil end
-    L.on, L.st = true, st
+    L.on, L.st, L.lost = true, st, nil
     if not L.task or L.task.rev ~= st.task_rev then L.task = L.parse_task(read_text("task")) end
     if L.task and L.task.rev ~= st.task_rev then L.task = nil end -- newer than these readings: with the next ones
     if not L.tasks or L.tasks.rev ~= st.tasks_rev then L.tasks = L.parse_tasks(read_text("tasks")) end

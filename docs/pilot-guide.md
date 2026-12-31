@@ -161,6 +161,20 @@ In flight:
 A task that has lost one of its points, in a damaged file, is not loaded. The files that could not be read come after the tasks: go to one with POINT, and the reason
 is on top. X-Plane's `Log.txt` has it whole when it is too long for the screen.
 
+### With XP-Gliding
+
+[XP-Gliding](https://github.com/jlgabriel/xp-gliding) is a plugin that adds thermals, and it has tasks too. If you fly with it, load the task once, in its window: XP-Soar follows it, and
+the band over the map says its name and length for a few seconds. The page you have open stays. It needs a version of XP-Gliding with this link; those up to 2.13 do not have it.
+
+- **On page 6 are XP-Gliding's tasks** while you fly one of them. UNLOAD here is the same as *Clear* there, and then your own files are back.
+- **A task that XP-Gliding only remembers from another day is not taken.** Click it in the window to fly it.
+- **If you are flying a task of XP-Soar's own,** the band says `TOUCH TOP TO FLY` and the new one's name. Touch the top of the screen twice to change, or do nothing for 30 s to
+  go on with yours.
+- **MacCready and the units** stay as they are on the instrument. While you fly the task, a change of MacCready on either side reaches the other.
+
+**`LINK LOST`** says that XP-Gliding has stopped. The top still takes you to the point you were flying to, the route stays on the map in grey, and what XP-Gliding worked out is
+dashes. When it is back in the same flight, the task goes on. If you do not want to wait, go to page 6 and touch **LET GO** twice.
+
 ## Climbing
 
 Page 3 comes by itself after 15 s of circling, and the page before it after 20 s straight. The map comes close and shows your circles, coloured by climb: red
@@ -227,6 +241,7 @@ They are in the copy of the glider, in `plugins/xlua/scripts/XPSoar7/config.ini`
 | `window` | 1 = the screen also in a see-through window over the view |
 | `map_track_up` | 1 = track up instead of north up |
 | `auto_thermal` | 0 = the thermal page does not come by itself |
+| `own_tasks` | 2 = never XP-Gliding's tasks; 0 = always XP-Gliding's, with its units |
 
 Reload the aircraft to see a change. An update keeps your settings.
 

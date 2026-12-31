@@ -4,6 +4,12 @@ What changes for a pilot in each version.
 
 ## After 0.9
 
+- **A task chosen in XP-Gliding comes to the 7 inch by itself.** With a version of XP-Gliding that has this link, choose a task in its window, or begin one of its adventures: the instrument
+  follows it on the page you have open, and says its name and length for a few seconds. Clear it there, or UNLOAD here, and the instrument's own tasks are back on page 6. There is nothing to
+  set, and without XP-Gliding all is as before. If you are flying a task of the instrument's own, it asks first. `own_tasks = 2` keeps the two apart.
+- **LINK LOST.** If XP-Gliding stops while you fly its task, the instrument says so in red and keeps the route and the way to your point, in place of going over to
+  the nearest airfield. The figures that need XP-Gliding are dashes. When it comes back in the same flight, the task goes on.
+- **MacCready does not jump** when a task comes from XP-Gliding: the one on the instrument stays, and XP-Gliding takes it. The units stay as they are too.
 - **Steps to install it on [macOS and Linux](docs/mac-linux.md),** with an installer in Python. Pilots report it working on Linux and on a Mac with Apple Silicon.
 - **[Installing by hand](docs/by-hand.md):** the folders and the lines that change, for those who would rather not run an installer.
 

@@ -1,6 +1,7 @@
--- XP-Soar 7 on its own (own_tasks = 1 in config.ini): the tasks folder, the task, its progress, the final glide and the climbs,
+-- XP-Soar 7 on its own: the tasks folder, the task, its progress, the final glide and the climbs,
 -- worked out here and not by XP-Gliding. The rest of the instrument sees what link.lua would give it, by the same names: st, task,
--- tasks, ask() and follow(). So there is one owner of the task: this file with own_tasks = 1, XP-Gliding with 0, never both.
+-- tasks, ask() and follow(). There is one owner of the task at a time: this file, or XP-Gliding while the pilot has a task
+-- chosen there (both.lua).
 --
 -- The folder is Output/xp-soar/tasks, shared by the pilot's gliders. It is read when the instrument starts, on entering the
 -- page of tasks and with REFRESH; never while drawing. The files are gone through a little at each refresh of the screen, and
@@ -220,7 +221,7 @@ local function new_flight()
     if progress then progress = T.progress(L.task) end
     told, last, second, placed = {}, nil, nil, false
     forget_place()
-    log("a new flight: the task is to be started")
+    if progress then log("a new flight: the task is to be started") end
 end
 
 -- X-Plane began a flight, or XP-Gliding put the glider near a cloud. A new flight is one at once, whatever the readings are:
@@ -398,19 +399,32 @@ local function make_state()
     predict(st, mc)
 end
 
+-- While XP-Gliding's task is the one followed nothing is counted here: the files go on being read, and what is kept, kept.
+local function house()
+    L.busy = go_on()
+    if config.own_vario ~= 0 then keep("mc", string.format("%.2f", air.own.mc)) end
+    if save_at and S.clock() >= save_at then save() end
+end
+function L.aside() house() end
+function L.flying() return progress and progress.started and not progress.finished end
+function L.again() new_flight() end -- used again: nobody counted meanwhile, so the task is to be started
+function L.put_away() -- no task, until one is chosen or the aircraft loads again: it stays kept
+    unloaded = unloaded + 1
+    set_task(nil)
+    new_flight()
+end
+
 function L.follow()
     read_flight()
     follow_flight()
     do_asked()
-    L.busy = go_on()
+    house()
     if L.tasks and L.task then
         local loaded = 0
         for i, r in ipairs(progress and L.tasks.rows or {}) do if r.file == L.task.file and r.key == L.task.key then loaded = i break end end
         L.tasks.loaded = loaded
     end
     make_state()
-    if config.own_vario ~= 0 then keep("mc", string.format("%.2f", air.own.mc)) end
-    if save_at and S.clock() >= save_at then save() end
 end
 
 function L.stop()
@@ -430,7 +444,8 @@ DO.list()
 if kept.file and kept.task then
     local file, was = kept.file, kept.task
     begin_work(function()
-        local _, loaded = load_task(file, nil, nil, nil, was)
+        if unloaded > 0 then return end
+        local _, loaded = load_task(file, nil, nil, nil, was, function() return unloaded == 0 end)
         if loaded then look_from_here() end
     end)
 end

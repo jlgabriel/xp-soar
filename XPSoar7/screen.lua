@@ -206,7 +206,8 @@ local function prepare_task()
         local p = task.points[i]
         local done = i < at or view.finished
         local c = done and color.done or i == at and color.active or color.pending
-        if i == 0 and at == 0 then c = view.armed_start and color.good or color.warn end
+        if view.old then c = i == at and not view.finished and color.warn or color.done -- as it last was
+        elseif i == 0 and at == 0 then c = view.armed_start and color.good or color.warn end
         for _, ring in ipairs(p.rings) do add_ring(ring, c, i == at and not view.finished and 4 or 2) end
         local x, y = project(p.lat, p.lon)
         if i > 0 then
@@ -214,15 +215,16 @@ local function prepare_task()
             local ax, ay = project(q.lat, q.lon)
             -- the way looked at, bright from the point flown to on; the rest of the task under it
             local on_way = target >= 0 and i > at and i <= target
-            add_leg(ax, ay, x, y, on_way and color.active or done and color.done or color.leg, on_way and 4 or 2)
+            add_leg(ax, ay, x, y, view.old and color.done or on_way and color.active or done and color.done or color.leg, on_way and 4 or 2)
         end
     end
+    local bright = view.old and color.warn or color.active
     -- the names: the one looked at first, and each place once, as start and finish are often the same
     local function name(i)
         local p = task.points[i]
         for k = 1, mark_n do if marks[k].task and marks[k].lat == p.lat and marks[k].lon == p.lon then return end end
         local n = mark_n
-        add_mark(p.lat, p.lon, p.label .. " " .. p.name, i == at and color.active or color.text, 9, p.label)
+        add_mark(p.lat, p.lon, p.label .. " " .. p.name, i == at and bright or view.old and color.past or color.text, 9, p.label)
         if mark_n > n then marks[mark_n].task, marks[mark_n].lat, marks[mark_n].lon = true, p.lat, p.lon end
     end
     if target >= 0 then name(target) end
@@ -231,8 +233,8 @@ local function prepare_task()
     local to = target < 0 and task.takeoff or task.points[at]
     if to and not (view.finished and target >= 0) then
         local x, y = project(to.lat, to.lon)
-        add_leg(CX, CY, x, y, color.active, 4)
-        if target < 0 then add_mark(to.lat, to.lon, "T " .. to.name, color.active, 9) end
+        add_leg(CX, CY, x, y, bright, 4)
+        if target < 0 then add_mark(to.lat, to.lon, "T " .. to.name, bright, 9) end
     end
 end
 
@@ -356,7 +358,8 @@ local function draw_message()
     if not view.message then return end
     local c = view.message_colour
     fill(0, STRIP - 124, W, STRIP - 86, color[c .. "_back"])
-    text(CX, STRIP - 116, 28, fit(view.message, 28, W - 16), CENTER, color.text)
+    local tail = view.message_tail or ""
+    text(CX, STRIP - 116, 28, fit(view.message, 28, W - 16 - (tail ~= "" and wide(font_txt, 28, tail) or 0)) .. tail, CENTER, color.text)
 end
 
 -----------------------------------------------------------------------------
@@ -368,7 +371,7 @@ local function draw_strip(fresh)
     fill(0, STRIP, W, H, look and color.look or color.back)
     line(0, STRIP, W, STRIP, 2, color.dim)
     local about = fresh and view.about and wide(font_txt, 24, view.about) or 0
-    if fresh and view.about then text(W - 10, H - 32, 24, view.about, RIGHT, look and color.look_text or color.label) end
+    if fresh and view.about then text(W - 10, H - 32, 24, view.about, RIGHT, look and color.look_text or view.about_bad and color.bad or color.label) end
     local x = 12
     if fresh and view.tag then
         local w = math.max(34, wide(font_num, 28, view.tag) + 14)
@@ -407,7 +410,7 @@ local ROW_H = 74
 local function draw_list(fresh)
     fill(0, 0, W, STRIP, color.back)
     text(12, STRIP - 38, 32, fit(fresh and view.title or "---", 32, W - 24), LEFT, color.text)
-    text(12, STRIP - 68, 24, fit(fresh and view.note or "", 24, W - 24), LEFT, color.label)
+    text(12, STRIP - 68, 24, fit(fresh and view.note or "", 24, W - 24), LEFT, view.note_colour and color[view.note_colour] or color.label)
     for i = 1, fresh and view.shown_rows or 0 do
         local r = rows[i]
         local y = STRIP - 80 - i * ROW_H
@@ -480,7 +483,7 @@ function R.start()
         back = { 0, 0, 0 }, text = { 1, 1, 1 }, label = { 0.45, 0.80, 1 }, note = { 0.65, 0.70, 0.76 }, dim = { 0.35, 0.38, 0.42 },
         past = { 0.55, 0.58, 0.62 }, active = { 1, 0.35, 0.75 }, pending = { 0.45, 0.80, 1 }, done = { 0.45, 0.48, 0.52 },
         leg = { 0.55, 0.65, 0.80 }, good = { 0.35, 0.95, 0.45 }, warn = { 1, 0.80, 0.20 }, bad = { 1, 0.40, 0.35 },
-        good_back = { 0.05, 0.38, 0.12 }, warn_back = { 0.42, 0.29, 0 }, bad_back = { 0.55, 0.06, 0.05 },
+        good_back = { 0.05, 0.38, 0.12 }, warn_back = { 0.42, 0.29, 0 }, bad_back = { 0.55, 0.06, 0.05 }, note_back = { 0.10, 0.22, 0.34 },
         look = { 0.24, 0.16, 0 }, look_text = { 1, 0.80, 0.20 }, chosen = { 0.10, 0.22, 0.34 }, button = { 0.16, 0.19, 0.23 },
     }) do color[name] = XPLMMakeColor(c[1], c[2], c[3], 1) end
     color.heights = {}

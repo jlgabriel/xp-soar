@@ -94,8 +94,8 @@ Something wrong? Open an [issue](https://github.com/jlgabriel/xp-soar/issues) wi
 finish, and compare the results with geometry and arithmetic worked out apart.
 
 Each aircraft has its own `config.ini`: the polar, the electrical bus, the units, the page it starts with. With `own_vario = 0` the vario, netto, speed to fly and
-MacCready are read from the datarefs of B21's instruments, in gliders which have them. With `own_tasks = 0` the 7 inch shows the task of
-[XP-Gliding](https://github.com/jlgabriel/xp-gliding) in place of its own.
+MacCready are read from the datarefs of B21's instruments, in gliders which have them. The 7 inch has tasks of its own, and
+follows the one chosen in [XP-Gliding](https://github.com/jlgabriel/xp-gliding) when that plugin is there; `own_tasks` can keep it to one of the two.
 
 The task engine began as XP-Gliding's, in Python. Another set of tests, not in this repository, flies both side by side.
 
