@@ -92,24 +92,38 @@ function L.parse_tasks(text)
         if f[1] == "tasks" then
             list = { rev = tonumber(f[2]), loaded = tonumber(f[3]), note = f[4] ~= "-" and f[4] or nil, rows = {}, bad = {} }
         elseif f[1] == "row" then
-            list.rows[tonumber(f[2])] = { points = tonumber(f[3]), total = tonumber(f[4]), file = f[5], name = f[6] }
+            list.rows[tonumber(f[2])] = { points = tonumber(f[3]), total = tonumber(f[4]), file = f[5], name = f[6], id = f[7] and f[5] .. "\t" .. f[7] }
         elseif f[1] == "bad" then list.bad[#list.bad + 1] = { file = f[2], why = f[3] } end
     end
     return list
 end
 
+local function let_be() L.on, L.st, L.task, L.tasks = false, nil, nil, nil end
 local function forget()
-    if L.st and L.st.nav_index and L.task and L.task.last then L.lost = { st = L.st, task = L.task, at = clock() } end
-    L.on, L.st, L.task, L.tasks = false, nil, nil, nil
+    local st, task = L.st, L.task
+    if st and st.nav_index and task and task.last then
+        if st.nav_finished ~= 1 and task.points[st.nav_index] then st.target_index = st.nav_index end -- to the point flown to, whatever was looked at
+        L.lost = { st = st, task = task, at = clock() }
+    end
+    let_be()
 end
 
 function L.let_go() L.lost = nil end
-function L.moved(same) if not same then L.lost = nil end end -- another flight: it was not going there
+function L.silent() return not seq or quiet > STALE_S end -- nobody there, or no news for too long
+function L.count() -- the readings there are now, read here or not yet
+    local dr = find("xp_gliding/link/seq")
+    return dr and XPLMGetDatai(dr)
+end
+function L.moved(same) -- another flight: it was not going there, and the readings of the one before are not this one's,
+    if same then return end -- not even those not read yet
+    L.lost, seq = nil, seq and L.count()
+    let_be()
+end
 function L.quit() if L.on or L.lost or seq then forget() L.lost, seq = nil, nil end end -- not asked any more
 
-function L.chosen() -- the number of the task the pilot chose in XP-Gliding since it started; 0: none
+function L.chosen() -- the number of the task the pilot chose in XP-Gliding since it started; 0: none; nil: nobody there to say
     local dr, version = find("xp_gliding/link/chosen"), find("xp_gliding/link/version")
-    return dr and version and XPLMGetDatai(version) == VERSION and XPLMGetDatai(dr) or 0
+    return dr and version and XPLMGetDatai(version) == VERSION and XPLMGetDatai(dr) or nil
 end
 
 function L.follow()

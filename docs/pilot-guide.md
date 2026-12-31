@@ -169,7 +169,7 @@ the band over the map says its name and length for a few seconds. The page you h
 - **On page 6 are XP-Gliding's tasks** while you fly one of them. UNLOAD here is the same as *Clear* there, and then your own files are back.
 - **A task that XP-Gliding only remembers from another day is not taken.** Click it in the window to fly it.
 - **If you are flying a task of XP-Soar's own,** the band says `TOUCH TOP TO FLY` and the new one's name. Touch the top of the screen twice to change, or do nothing for 30 s to
-  go on with yours.
+  go on with yours. To load another of your own, or UNLOAD yours, is also a no to the one offered.
 - **MacCready and the units** stay as they are on the instrument. While you fly the task, a change of MacCready on either side reaches the other.
 
 **`LINK LOST`** says that XP-Gliding has stopped. The top still takes you to the point you were flying to, the route stays on the map in grey, and what XP-Gliding worked out is
@@ -264,7 +264,8 @@ Everything the knobs and the screen do is also an X-Plane command. In X-Plane's 
 
 Unpack the new zip, open its installer and choose your copy in the list.
 
-- **Put it in the copy chosen** brings it up to date. Your settings stay.
+- **Put it in the copy chosen** brings it up to date. Your settings stay. From 0.9, the instrument also begins to follow the tasks you choose
+  [in XP-Gliding](#with-xp-gliding), if you fly with it, and gives it your MacCready then; `own_tasks = 2` keeps it to its own.
 - The same, with the other size marked, changes one instrument for the other.
 - **Take XP-Soar out of it** leaves the copy as X-Plane's ASK 21. You can also delete the copy's folder.
 

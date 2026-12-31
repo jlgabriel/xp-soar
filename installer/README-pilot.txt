@@ -15,6 +15,7 @@ Tasks: put your .cup and .pln files in the folder Output\xp-soar\tasks of X-Plan
 it again, also in flight. Three short ones are there to begin with: Gap (France), Bitterwasser (Namibia), Santiago (Chile).
 
 To update: unpack the new zip, open its installer, choose your copy and "Put it in the copy chosen". Your settings stay.
+From 0.9: the instrument now follows a task you choose in XP-Gliding too; own_tasks = 2 in config.ini keeps it to its own.
 To change one size for the other: the same, with the other one marked.
 To take it out: choose your copy and "Take XP-Soar out of it"; or delete the copy.
 

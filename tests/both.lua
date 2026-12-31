@@ -90,6 +90,7 @@ test("one of its own being flown is left only by the pilot", function()
     choose(2, "Theirs")
     go(1)
     both.accept()
+    same(both.theirs, nil, "not before XP-Gliding's next readings")
     go()
     same(name(), "Theirs") same(both.theirs, true)
     choose(2, "Theirs", { adventure = true })
@@ -97,6 +98,105 @@ test("one of its own being flown is left only by the pilot", function()
     choose(3) -- the adventure is over, and XP-Gliding has no task of its own
     go()
     same(both.theirs, nil) same(both.st.nav_started, 0, "its own again, to be started")
+end)
+
+test("a yes is for the task that was on the screen, and for no other", function()
+    local function offered()
+        start()
+        go(1)
+        X.load(1)
+        begin()
+        choose(1, "Theirs")
+        go(1)
+        both.accept()
+    end
+    local function stayed(what)
+        same(both.theirs, nil, what) same(own.st.nav_started, 1, what)
+    end
+    for what, change in pairs({
+        another = function() choose(2, "Another") end,
+        cleared = function() choose(2) end,
+        gone = function() there = nil end,
+        ["another start of XP-Gliding"] = function() choose(1, "Another", { run = "r2" }) end,
+        ["no news"] = function() there.stopped = true end,
+    }) do
+        offered()
+        change()
+        go(3)
+        stayed(what)
+    end
+    offered()
+    go()
+    same(both.theirs, true, "nothing changed")
+end)
+
+test("a task of its own loaded, or let go, is a no to the one offered", function()
+    for _, act in ipairs({ function() X.ask("load", "1", tostring(own.tasks.rev), tostring(own.task.rev)) end, function() own.put_away() end }) do
+        start()
+        go(1)
+        X.load(1)
+        begin()
+        choose(1, "Theirs")
+        go(1)
+        same(both.offer.task.name, "Theirs")
+        act()
+        go(3)
+        same(both.theirs, nil) same(both.offer, nil)
+        choose(2, "Another")
+        go(1)
+        same(name(), "Another", "a new choice there")
+    end
+end)
+
+test("a no holds while XP-Gliding cannot be read, and is for that start of it", function()
+    start()
+    choose(1, "Theirs")
+    go(1)
+    local was = there
+    there = nil
+    go(3)
+    same(both.lost.task.name, "Theirs")
+    both.let_go()
+    go(1)
+    there = was
+    go(3)
+    same(both.theirs, nil, "the same choice")
+    local asked = there.asked
+    go(2)
+    same(there.asked, asked, "and it is let rest")
+    there = nil
+    go(1)
+    there = was
+    choose(1, "Another", { run = "r2" })
+    go(1)
+    same(name(), "Another", "the same number, of another start")
+    start()
+    go(1)
+    X.load(1)
+    begin()
+    choose(1, "Theirs")
+    go(32)
+    same(both.offer, nil)
+    there = nil
+    was.seq = 0 -- started again between two looks
+    there = was
+    choose(1, "Another", { run = "r2" })
+    go(1)
+    same(both.offer.task.name, "Another")
+end)
+
+test("another flight begun as XP-Gliding goes takes nothing of the one before", function()
+    for _, gone in ipairs({ true, false }) do
+        start()
+        choose(1, "Theirs")
+        go(1)
+        there.seq = there.seq + 1 -- one more of the flight before, not read yet
+        there.state = "seq\t" .. there.seq .. "\n" .. there.says
+        if gone then there = nil else there.stopped = true end
+        both.moved(false)
+        go(3)
+        same(both.theirs, nil) same(both.lost, nil)
+    end
 end)
 
 test("the link lost keeps the way, and nothing else; the same flight takes it up", function()

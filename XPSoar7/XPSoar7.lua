@@ -143,18 +143,21 @@ local function choose_page(p) back = nil show_page(p) end -- the pilot's choice 
 -- too. Only an instrument that has no other task but XP-Gliding's, and so keeps no MacCready, begins with the one kept there.
 -----------------------------------------------------------------------------
 
-local MC_SETTLE_S = 1 -- after a change of ours, XP-Gliding's readings may still be from before it
-local mc_sent, mc_known, mc_ours -- when the last was sent; is the link's one known; is the one shown the pilot's
+local mc_sent, mc_known, mc_ours -- { run, seq } of the readings there were when the last was sent; is the link's one known; is the one shown the pilot's
 
 local function give_mc(mc)
     local dr = find("xp_gliding/maccready_ms")
-    if dr then XPLMSetDataf(dr, mc) mc_sent = XPLMGetElapsedTime() end
+    if dr then
+        XPLMSetDataf(dr, mc)
+        mc_sent = link.st and { run = link.st.run, seq = link.count() or link.st.seq }
+    end
 end
 
 local function follow_mc()
     local theirs = link.theirs and link.st and link.st.mc_ms -- nav.lua takes the one shown, and XP-Gliding keeps its own
     if not theirs then mc_known = nil return end
-    local settled = not mc_sent or XPLMGetElapsedTime() - mc_sent > MC_SETTLE_S
+    if mc_sent and (link.st.run ~= mc_sent.run or link.st.seq > mc_sent.seq) then mc_sent = nil end
+    local settled = not mc_sent -- else the readings are from before our change
     if config.own_vario ~= 0 then
         local differ = math.abs(theirs - air.own.mc) > 0.005
         if not mc_known and (mc_ours or config.own_tasks ~= 0) then if differ then give_mc(air.own.mc) end
@@ -345,6 +348,11 @@ local function choose_message(st)
     view.on_lists = false -- is it one for the pages of lists too, which have no band?
     if link.lost then
         if view.now - link.lost.at >= LOST_AFTER_S then say(link.other and "LINK LOST: OTHER XP-GLIDING" or "LINK LOST: NO NEWS OF THE TASK", "bad") end
+        return
+    end
+    if link.accepting then
+        say("ONE MOMENT", "note")
+        view.on_lists = true
         return
     end
     if link.offer then
@@ -553,7 +561,7 @@ end
 
 local CONFIRM_S = 4
 local function standing(what) -- what the corner's button would act on, as a text; nil: nothing
-    if what == "strip" then return link.offer and "offer " .. link.offer.rev end
+    if what == "strip" then local o = not link.accepting and link.offer return o and table.concat({ "offer", o.run, o.flight, o.rev }, " ") or nil end
     if link.lost then return page == TASKS and what == "left" and "let go" or nil end
     local st = link.on and link.st
     if not st then return nil end
