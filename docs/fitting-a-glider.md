@@ -4,7 +4,7 @@ For the author of an X-Plane 12 glider. XP-Soar 7 is a folder of Lua, a 3D objec
 to install. The licence is MIT: you may include it in a free or a paid aircraft, keeping the [licence](../LICENSE) with it.
 
 It has been fitted in two gliders: X-Plane's ASK 21, on its tablet arm, and the ASG29 B21 NG, on the panel. A pilot
-has put it in an ASG29 too, on the panel, and found it easy. Whether with this page, and with which polar, we do not know.
+has put it in an ASG29 too, on the panel, and found it easy, with a polar measured in X-Plane for that glider.
 
 If you start from the folder of an ASK 21 which has XP-Soar already, change the polar: the installer wrote the ASK 21's in its `config.ini`, and its object has the turns of
 that glider's arm.

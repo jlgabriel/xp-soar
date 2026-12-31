@@ -73,7 +73,7 @@ Version 0.9, the first public one ([what it has](CHANGELOG.md)).
 | Checked outside X-Plane only | Height limits, areas, most kinds of damaged task files |
 | Reported by two pilots | Working on Linux, one of them on Debian 13 with a task on the screen ([what is known](docs/mac-linux.md#what-has-been-tried)) |
 | Reported by another pilot | Installed and flown on a Mac with Apple Silicon, with no trouble |
-| Put in another glider by a pilot | In an ASG29, on Debian 13. Which polar it has there is not known |
+| Put in another glider by a pilot | In an ASG29, on Debian 13, with a polar the pilot measured in X-Plane |
 | Not tried | A long final glide flown to its end in wind; another pilot's computer with Windows; a Mac with Intel. Of the knobs and VR on macOS and Linux, and of a task on macOS, there is no word yet |
 
 Something wrong? Open an [issue](https://github.com/jlgabriel/xp-soar/issues) with X-Plane's `Log.txt`: it has the version and what the instrument did.
