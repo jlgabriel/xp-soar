@@ -5,6 +5,7 @@ For XP-Soar 7, the 7 inch instrument, in X-Plane 12's own Schleicher ASK 21. The
 - [New to gliding?](#new-to-gliding)
 - [Install it](#install-it)
 - [The instrument](#the-instrument)
+- [The see-through window](#the-see-through-window), a head-up display over the view
 - [Your first task](#your-first-task)
 - [The six pages](#the-six-pages)
 - [Tasks](#tasks)
@@ -93,6 +94,19 @@ The screen can be touched too: click it with the mouse or, in VR, point the cont
 
 **Flying to and looking at are different things.** Pink is the point you fly to. When POINT looks at another one, the top turns brown and says `LOOK`, and the task goes
 on as it was.
+
+## The see-through window
+
+The same screen can open in a window over the view, as a head-up display, with the view showing through its dark pane. In the cockpit you need not look down at the panel. **From outside the glider,** where there is no panel at all, you can look at it from any side and go on flying your task.
+
+![The see-through window while looking at the glider from outside](images/window.jpg)
+
+**To open it,** give a key or a button to the command `xpsoar7/window`: in X-Plane's settings, *Keyboard* or *Joystick*, search for `xpsoar7`. The same key closes it.
+
+- **Drag it** where you want it, and **pull its corner** to change its size. It stays so for the next flights, in every glider, open or closed as you left it.
+- **Click on it** as on the instrument: the map, the figures, the top and the buttons do the same.
+- It opens at the lower left, beside XP-Gliding's HUD if you have it. Without power in the glider it is an empty dark pane, like the instrument.
+- **In VR** it shows on the monitor only, not in the headset: there you read the instrument in the cockpit.
 
 ## Your first task
 
@@ -229,14 +243,6 @@ To add your own, write them in `Output/xp-soar/map_points.txt`, in X-Plane's fol
     44.29750 6.03520 My ridge
 
 Use a plain text editor. All your gliders share the file, and no update touches it. Reload the aircraft to see a change.
-
-## The see-through window
-
-On a monitor the same screen can also open in a window over the view, as a head-up display: in the cockpit, and in the views from outside, where there is no panel to read. The command `xpsoar7/window` opens and closes it; give it a key or a button.
-
-It opens at the lower left, beside XP-Gliding's HUD if you have it. Drag it where you want it and pull its corner to change its size: it stays so for the next flights, in every glider, open or closed as you left it. Without power in the glider it is an empty dark pane, like the instrument.
-
-In VR it shows on the monitor only, not in the headset: there you read the instrument in the cockpit.
 
 ## Settings
 

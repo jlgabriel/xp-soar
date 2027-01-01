@@ -35,6 +35,9 @@ The manual flies [the one at Santiago](docs/pilot-guide.md#your-first-task) with
 - **Vario, netto and speed to fly**, worked out in the instrument.
 - **The nearest airfields on the map**, in any country, from X-Plane's own list, and the points you add.
 - **Four knobs and a touch screen**, for the mouse or your hand in VR.
+- **A [see-through window](docs/pilot-guide.md#the-see-through-window)** over the view with the same screen, a head-up display for the monitor, also when you look at the glider from outside.
+
+![The see-through window while looking at the glider from outside](docs/images/window.jpg)
 
 ![Four of the six pages: the task, the final glide, a thermal and the route](docs/images/pages.jpg)
 
