@@ -230,6 +230,12 @@ To add your own, write them in `Output/xp-soar/map_points.txt`, in X-Plane's fol
 
 Use a plain text editor. All your gliders share the file, and no update touches it. Reload the aircraft to see a change.
 
+## The see-through window
+
+On a monitor the same screen can also open in a window over the view, as a head-up display: in the cockpit, and in the views from outside, where there is no panel to read. The command `xpsoar7/window` opens and closes it; give it a key or a button.
+
+It opens at the lower left, beside XP-Gliding's HUD if you have it. Drag it where you want it and pull its corner to change its size: it stays so for the next flights, in every glider, open or closed as you left it. Without power in the glider it is an empty dark pane, like the instrument.
+
 ## Settings
 
 They are in the copy of the glider, in `plugins/xlua/scripts/XPSoar7/config.ini`, with a comment for each. The ones a pilot may want:
@@ -238,7 +244,7 @@ They are in the copy of the glider, in `plugins/xlua/scripts/XPSoar7/config.ini`
 |---|---|
 | `aviation_units` | 1 = knots, feet and nautical miles |
 | `speed_in_knots` | 1 = the speeds in knots, with the rest metric |
-| `window` | 1 = the screen also in a see-through window over the view |
+| `window` | 1 = the [see-through window](#the-see-through-window) is open the first time; after that it is as you left it |
 | `map_track_up` | 1 = track up instead of north up |
 | `auto_thermal` | 0 = the thermal page does not come by itself |
 | `own_tasks` | 2 = never XP-Gliding's tasks; 0 = always XP-Gliding's, with its units |

@@ -6,7 +6,7 @@ installer. The folders alone are not enough: a few lines change in four text fil
 The easy way is still the installer, for [Windows](pilot-guide.md#install-it) or for [macOS and Linux](mac-linux.md). Both are text files you can read first, neither changes
 X-Plane's own ASK 21, and they keep the files they replace in the copy's folder `xp-soar-before`.
 
-These steps are for XP-Soar 0.9 and the ASK 21 of X-Plane 12.4.4. Use a plain text editor, such as Notepad++. A word processor may damage the files.
+These steps are for XP-Soar 0.10 and the ASK 21 of X-Plane 12.4.4. Use a plain text editor, such as Notepad++. A word processor may damage the files.
 
 ## 1. The copy
 

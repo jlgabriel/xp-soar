@@ -16,7 +16,7 @@ require("XPLMPlugin")
 require("XPLMProcessing")
 require("XPLMUtilities")
 
-local VERSION = "0.9" -- that of the file VERSION
+local VERSION = "0.10" -- that of the file VERSION
 local DEVICE = "xpsoar_display_1" -- the name in 3D/XPSoar.obj
 local W, H = 480, 640
 local BOX_H = H / 4

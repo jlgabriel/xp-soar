@@ -462,6 +462,8 @@ local function brightness(_, ambient)
     return math.max(0.02, math.min(1, ambient))
 end
 
+local function behind() fill(0, 0, W, H, color.scrim) end -- in the window only: as dark as XP-Gliding's HUD beside it
+
 local function touched(x, y, status) -- in the window over the view; in the cockpit the .obj has the same areas
     if status == XPLMMouseStatus.xplm_MouseDown then
         S.touch(y >= STRIP and "strip" or y < BUTTONS and (x < W / 3 and "left" or x < 2 * W / 3 and "middle" or "right")
@@ -486,6 +488,7 @@ function R.start()
         good_back = { 0.05, 0.38, 0.12 }, warn_back = { 0.42, 0.29, 0 }, bad_back = { 0.55, 0.06, 0.05 }, note_back = { 0.10, 0.22, 0.34 },
         look = { 0.24, 0.16, 0 }, look_text = { 1, 0.80, 0.20 }, chosen = { 0.10, 0.22, 0.34 }, button = { 0.16, 0.19, 0.23 },
     }) do color[name] = XPLMMakeColor(c[1], c[2], c[3], 1) end
+    color.scrim = XPLMMakeColor(0, 0, 0, 0.45)
     color.heights = {}
     for i, c in ipairs({ { 0.30, 0.40, 1 }, { 0.20, 0.75, 1 }, { 0.30, 0.90, 0.45 }, { 1, 0.90, 0.20 }, { 1, 0.55, 0.10 }, { 1, 0.20, 0.20 } }) do
         color.heights[i] = XPLMMakeColor(c[1], c[2], c[3], 1)
@@ -507,25 +510,15 @@ function R.stop()
     font_num, font_txt = nil, nil
 end
 
-function R.show_window(on) -- the same screen over the view, see-through where it is black
-    if on == nil then on = not XPLMIsAvionicsPopupVisible(R.device) end
-    if on then -- whole and clear of the left edge; the pilot can move it from there
-        local b = XPLMGetScreenBoundsGlobal()
-        XPLMSetAvionicsGeometry(R.device, b.outLeft + 240, b.outBottom + 40 + H, b.outLeft + 240 + W, b.outBottom + 40)
-    end
-    XPLMSetAvionicsPopupVisible(R.device, on)
-end
-
 function R.enable()
     map = XPLMCreateMapDisplay({ pilotIndex = 0 })
     R.device = XPLMCreateAvionicsEx({
         screenWidth = W, screenHeight = H, bezelWidth = W, bezelHeight = H,
         screenOffsetX = 0, screenOffsetY = 0, drawOnDemand = true,
-        drawCallback = draw, brightnessCallback = brightness, screenTouchCallback = touched,
+        drawCallback = draw, bezelDrawCallback = behind, brightnessCallback = brightness, screenTouchCallback = touched,
         deviceID = S.DEVICE, deviceName = "XP-Soar 7",
         contentType = XPLMWindowContentType.xplm_WindowContentTypePanelGraphics,
     })
-    R.show_window(config.window ~= 0)
 end
 
 function R.disable()

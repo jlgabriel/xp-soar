@@ -19,7 +19,7 @@ require("XPLMPlugin")
 require("XPLMProcessing")
 require("XPLMUtilities")
 
-local VERSION = "0.9" -- that of the file VERSION
+local VERSION = "0.10" -- that of the file VERSION
 local DEVICE = "xpsoar7_display_1" -- the name in 3D/XPSoar7.obj
 local STALE_S = 2.0 -- a sample older than this is not shown
 
@@ -29,7 +29,7 @@ local config = { power_bus = 0, power_min_volts = 10, refresh_hz = 5, thermal_hz
     own_tasks = 1, own_vario = 0, gust_compensation = 0, polar_mass_kg = 0, polar_turn_ms = 0, mc = 1, log_sample = 0 }
 local sim = {}   -- X-Plane's datarefs, always there
 local view = {}  -- what is shown now, made by tick() and read by screen.lua
-local air, link, track, places, screen -- the other files, loaded in XPluginStart
+local air, link, track, places, screen, window -- the other files, loaded in XPluginStart
 local folder, polar_line = nil, ""
 
 local function log(msg) print("[XP-Soar 7] " .. msg) end
@@ -721,7 +721,7 @@ local function tick()
     screen.prepare()
     view.t = view.now
     if config.log_sample ~= 0 and view.now - logged_at >= 1 then logged_at = view.now log_sample() end
-    if screen.device then XPLMAvionicsNeedsDrawing(screen.device) end
+    if screen.device then XPLMAvionicsNeedsDrawing(screen.device) window.follow() end
     if link.busy or places.busy then return -1 end -- reading the tasks folder, or X-Plane's airfields: a little each frame
     return 1 / (view.near and config.thermal_hz or config.refresh_hz)
 end
@@ -830,7 +830,7 @@ local COMMANDS = { -- name, what it does, the function; and the knob it turns, a
     { "gust_compensation", "gust compensation on or off, with own_vario = 1", function()
         config.gust_compensation = config.gust_compensation == 0 and 1 or 0
     end },
-    { "window", "window over the view, on or off", function() screen.show_window() end },
+    { "window", "window over the view, on or off", function() window.show() end },
     { "touch_strip", "touch: the strip on top", function() touch("strip") end },
     { "touch_map", "touch: the map", function() touch("map") end },
     { "touch_figures", "touch: the figures", function() touch("figures") end },
@@ -900,6 +900,8 @@ function XPluginStart()
         touch = function(where) touch(where) tick() end, zoom = function(step) zoom(step) tick() end })
     width.cruise, width.thermal = config.map_width_km, config.thermal_width_km
     if FIGURES[config.start_page] or config.start_page == ROUTE or config.start_page == TASKS then page = config.start_page end
+    window = load_part("window", 480, 800, { device = function() return screen.device end, config = config, log = log,
+        root = XPLMGetSystemPath(), clock = XPLMGetElapsedTime })
     places = load_part("places", { root = XPLMGetSystemPath(), way = way, log = log, start = function() return config.start_point end })
     choose_units()
     screen.start()
@@ -931,7 +933,9 @@ function XPluginEnable()
     show_number("knob_zoom", function() return knobs.zoom end)
     show_number("knob_point", function() return knobs.point end)
     show_number("knob_mc", function() return config.own_vario ~= 0 and knobs.mc or -1 end)
+    show_number("window_open", function() return window.is_open() and 1 or 0 end)
     screen.enable()
+    window.start()
     loop = XPLMCreateFlightLoop({
         phase = XPLMFlightLoopPhaseType.xplm_FlightLoop_Phase_AfterFlightModel, callbackFunc = tick,
     })
@@ -947,6 +951,7 @@ function XPluginDisable()
     for _, c in pairs(commands) do XPLMUnregisterCommandHandler(c.ref, c.handler, true, 0) end
     if near_cloud then XPLMUnregisterCommandHandler(near_cloud, was_placed, true, 0) near_cloud = nil end
     if loop then XPLMDestroyFlightLoop(loop) loop = nil end
+    window.stop()
     screen.disable()
     if link.stop then link.stop() end
     for i = #shown, 1, -1 do XPLMUnregisterDataAccessor(shown[i]) shown[i] = nil end

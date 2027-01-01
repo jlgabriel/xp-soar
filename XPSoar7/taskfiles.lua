@@ -1,4 +1,4 @@
--- XP-Soar 7: what is in the tasks folder, and a file's bytes; it only reads. By Astra, 2026-12-27, for XLua 2 / LuaJIT, with
+-- XP-Soar 7: what is in the tasks folder, and a file's bytes; it only reads, but for the folder itself, which it makes. By Astra, 2026-12-27, for XLua 2 / LuaJIT, with
 -- what the first tests on a real Windows asked for: a name Windows itself cannot turn into text is passed over instead of
 -- losing the whole list; paths over 260 characters; and errors in words.
 -- nav.lua's load_part("taskfiles", XPLMGetSystemPath()).
@@ -45,6 +45,7 @@ local function unix(ffi,dir)
         void *xps_opendir(const char *) __asm__("opendirSUFFIX");
         void *xps_readdir(void *) __asm__("readdirSUFFIX");
         int xps_closedir(void *) __asm__("closedir");
+        int xps_mkdir(const char *, uint32_t) __asm__("mkdir");
     ]]
     ffi.cdef((def:gsub("SUFFIX", suffix)))
     local open, next_entry, close = ffi.C.xps_opendir, ffi.C.xps_readdir, ffi.C.xps_closedir
@@ -82,7 +83,7 @@ local function unix(ffi,dir)
         close(d)
         if not ok then return nil,tostring(result) end
         return result,err
-    end, binary, "FFI "..ffi.os.." "..ffi.arch
+    end, binary, "FFI "..ffi.os.." "..ffi.arch, function(path) ffi.C.xps_mkdir(path,493) end -- 0755
 end
 
 local function windows(ffi,dir)
@@ -99,6 +100,7 @@ local function windows(ffi,dir)
         void *CreateFileW(const uint16_t*,uint32_t,uint32_t,void*,uint32_t,uint32_t,void*);
         int ReadFile(void*,void*,uint32_t,uint32_t*,void*);
         int CloseHandle(void*);
+        int CreateDirectoryW(const uint16_t*,void*);
     ]]
     local C = ffi.C
     local first,following,done = C.FindFirstFileW,C.FindNextFileW,C.FindClose
@@ -168,7 +170,7 @@ local function windows(ffi,dir)
         if not ok then return nil,tostring(result) end
         return result,err
     end
-    return names,bytes,"FFI Windows x64 Unicode"
+    return names,bytes,"FFI Windows x64 Unicode",function(path) C.CreateDirectoryW(wide(path),nil) end
 end
 
 local function native(dir)
@@ -179,8 +181,11 @@ end
 return function(root)
     assert(type(root)=="string" and root~="" and not root:find("%z"),"missing X-Plane path")
     local dir=root:gsub("\\","/"):gsub("/+$","").."/Output/xp-soar/tasks"
-    local ok,scan,reader,backend=pcall(native,dir)
+    local ok,scan,reader,backend,make=pcall(native,dir)
     if not ok then scan,reader,backend=indexed(dir,tostring(scan)) end
+    -- An aircraft published with the instrument in it has no installer to make the folder, where what is kept goes too.
+    -- One that is there stays as it is; if it cannot be made, reading it says why
+    if ok then pcall(function() make(dir:match("^(.*)/")) make(dir) end) end
     local api={directory=dir,backend=backend}
     local allowed={}
     function api.list()

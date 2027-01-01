@@ -96,7 +96,7 @@ The MC knob is hidden then. If your glider has its own vario with other names, c
 
 ## What it writes
 
-Nothing of the aircraft or of X-Plane's flight. It keeps the last task and MacCready in `Output/xp-soar/xpsoar7.txt`, and reads the pilot's tasks and points from that
+Nothing of the aircraft or of X-Plane's flight. It keeps the last task and MacCready in `Output/xp-soar/xpsoar7.txt` and the window's place in `xpsoar7-window.txt` beside it, makes that folder and the `tasks` one in it if they are not there, and reads the pilot's tasks and points from that
 folder, so an update of your aircraft does not touch them. All gliders share it.
 
 ## How the code is divided
@@ -111,11 +111,12 @@ folder, so an update of your aircraft does not touch them. All gliders share it.
 | `air.lua` | Vario, netto, speed to fly | Readings |
 | `places.lua` | Airfields and the pilot's points | Readings, its list of airports |
 | `track.lua`, `screen.lua` | The track, and all the drawing | Yes |
+| `window.lua` | The see-through window: its place, and what is kept of it | Yes |
 | `XPSoar7.lua` | Pages, knobs, commands, start and stop | Yes |
 | `link.lua` | XP-Gliding's task, when it is there | Yes |
 | `both.lua` | Which of the two is followed: the instrument's own, or the one chosen in XP-Gliding | No |
 
-The [tests](../tests) run the first four, `nav.lua`, `places.lua`, `link.lua` and `both.lua` with an ordinary interpreter:
+The [tests](../tests) run the first four, `nav.lua`, `places.lua`, `link.lua`, `both.lua` and `window.lua` with an ordinary interpreter:
 
     luajit tests/run.lua
 

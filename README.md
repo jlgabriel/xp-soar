@@ -62,7 +62,7 @@ page, figure and setting.
 
 ## State
 
-Version 0.9, the first public one ([what it has](CHANGELOG.md)).
+Version 0.10 ([what is new](CHANGELOG.md)).
 
 | | |
 |---|---|

@@ -2,7 +2,7 @@
 
 What changes for a pilot in each version.
 
-## After 0.9
+## 0.10
 
 - **A task chosen in XP-Gliding comes to the 7 inch by itself.** With a version of XP-Gliding that has this link, choose a task in its window, or begin one of its adventures: the instrument
   follows it on the page you have open, and says its name and length for a few seconds. Clear it there, or UNLOAD here, and the instrument's own tasks are back on page 6. There is nothing to
@@ -11,6 +11,9 @@ What changes for a pilot in each version.
 - **LINK LOST.** If XP-Gliding stops while you fly its task, the instrument says so in red and keeps the route and the way to your point, in place of going over to
   the nearest airfield. The figures that need XP-Gliding are dashes. When it comes back in the same flight, the task goes on.
 - **MacCready does not jump** when a task comes from XP-Gliding: the one on the instrument stays, and XP-Gliding takes it. The units stay as they are too.
+- **The see-through window stays where you put it.** The screen over the view (the command `xpsoar7/window`), also a head-up display in the views from outside, now keeps its place, its size
+  and whether it was open. It opens smaller, on a dark pane, beside XP-Gliding's HUD.
+- **It makes its folder,** `Output/xp-soar/tasks`, if it is not there, so an aircraft that comes with the instrument in it needs no installer.
 - **Steps to install it on [macOS and Linux](docs/mac-linux.md),** with an installer in Python. Pilots report it working on Linux and on a Mac with Apple Silicon.
 - **[Installing by hand](docs/by-hand.md):** the folders and the lines that change, for those who would rather not run an installer.
 
