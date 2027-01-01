@@ -82,13 +82,13 @@ Dashes mean that a figure is not known. They are never a zero.
 With the mouse, click the right half of a knob to turn it clockwise and the left half to turn it back. In VR, turn it with your hand. X-Plane's own tablet does not hang
 on the arm in this copy of the glider, so that it does not cover the instrument.
 
-The screen can be touched too, with the mouse or with your hand in VR:
+The screen can be touched too: click it with the mouse or, in VR, point the controller's laser at it and press the trigger. What happens depends on where you touch:
 
 | Touch | What it does |
 |---|---|
 | The top | Back to the point you fly to |
-| The map | X-Plane's ground, or a plain background |
-| The figures | Next page |
+| The map | X-Plane's ground, or a plain black background, and back |
+| The figures, below the map | Next page |
 | The buttons of pages 5 and 6 | What they say |
 
 **Flying to and looking at are different things.** Pink is the point you fly to. When POINT looks at another one, the top turns brown and says `LOOK`, and the task goes
@@ -235,6 +235,8 @@ Use a plain text editor. All your gliders share the file, and no update touches 
 On a monitor the same screen can also open in a window over the view, as a head-up display: in the cockpit, and in the views from outside, where there is no panel to read. The command `xpsoar7/window` opens and closes it; give it a key or a button.
 
 It opens at the lower left, beside XP-Gliding's HUD if you have it. Drag it where you want it and pull its corner to change its size: it stays so for the next flights, in every glider, open or closed as you left it. Without power in the glider it is an empty dark pane, like the instrument.
+
+In VR it shows on the monitor only, not in the headset: there you read the instrument in the cockpit.
 
 ## Settings
 

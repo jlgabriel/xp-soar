@@ -11,7 +11,7 @@ Moving map, thermal page, tasks, final glide, MacCready and speed to fly.
 
 ## Made for VR too
 
-The instrument is a part of the cockpit, not a window over the view. In the headset you read it where it hangs, turn its knobs and touch its screen with your hand.
+The instrument is a part of the cockpit, not a window over the view. In the headset you read it where it hangs, turn its knobs by hand, and touch its screen by pointing at it with the controller.
 A whole task has been flown that way, from the start to the landing.
 
 ## Three tasks to begin with
@@ -66,7 +66,7 @@ Version 0.10 ([what is new](CHANGELOG.md)).
 
 | | |
 |---|---|
-| Flown by hand in VR | A whole task of 29.5 km in the ASK 21, from the start to the landing, in 8 kt of wind |
+| Flown by hand in VR | A whole task of 29.5 km in the ASK 21, from the start to the landing, in 8 kt of wind (version 0.9). Version 0.10, in the ASK 21 and in the ASG29 NG: the knobs, the touch screen and a free flight |
 | Flown by script in X-Plane 12.4.4, on the monitor | The same task, with its zones, the final glide, the thermal page, the airfields at Santiago and in the French Alps |
 | The arrival height in a crosswind | The ASK 21 flown by script at the speed the instrument planned, 8 kt of wind from the side: the arrival height stayed within 2 m (−84, −83, −82 m) for 3.7 km |
 | Installed from the zip as a pilot would | With no other plugin for it, on the computer it was made on |
